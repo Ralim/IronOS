@@ -41,15 +41,29 @@ defined in linker script */
 	.type	Reset_Handler, %function
 Reset_Handler:
 
-/* The bootloader jumps here with SysTick still running. Stop it, and clear any tick already
-   pending, before .data is copied, or its tick handler can write over the application's RAM. */
+/* The bootloader jumps here with SysTick still running (and possibly other peripheral IRQs
+   still enabled in the NVIC, e.g. USB on the TS80P/TS101 DFU bootloaders). Any of these firing
+   before IronOS has taken over can run the bootloader's handlers against IronOS RAM, or land in
+   Default_Handler (infinite loop -> IWDG reset -> reboot loop).
+   With interrupts masked: stop SysTick, disable and un-pend every NVIC line, and clear any
+   pending SysTick/PendSV, before .data is copied. IronOS re-enables the lines it uses itself. */
+  cpsid	i
   movs	r1, #0
   ldr	r0, =0xE000E010      /* SysTick CTRL */
   str	r1, [r0]
   ldr	r0, =0xE000ED04      /* SCB ICSR */
-  ldr	r1, =0x02000000      /* PENDSTCLR */
+  ldr	r1, =0x0A000000      /* PENDSVCLR | PENDSTCLR */
   str	r1, [r0]
+  ldr	r0, =0xE000E180      /* NVIC ICER0 (ICPR0 is +0x100) */
+  movs	r1, #0
+  mvns	r1, r1               /* r1 = 0xFFFFFFFF */
+  str	r1, [r0]             /* ICER0: disable IRQ 0..31 */
+  str	r1, [r0, #4]         /* ICER1: disable IRQ 32..63 */
+  str	r1, [r0, #0x100]     /* ICPR0: clear pending IRQ 0..31 */
+  str	r1, [r0, #0x104]     /* ICPR1: clear pending IRQ 32..63 */
   dsb
+  isb
+  cpsie	i                    /* Keep the PRIMASK state IronOS has always started with */
 
 /* Copy the data segment initializers from flash to SRAM */
   movs	r1, #0
