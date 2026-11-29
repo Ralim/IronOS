@@ -41,7 +41,7 @@ disable_gautomount() {
     if ! GSETTINGS=$(which gsettings); then
         return 1
     fi
-    if ! gsettings get org.gnome.desktop.media-handling automount | grep true > /dev/null; then
+    if gsettings get org.gnome.desktop.media-handling automount | grep true > /dev/null; then
         GAUTOMOUNT=1
         gsettings set org.gnome.desktop.media-handling automount false
     fi
@@ -71,6 +71,7 @@ wait_for_iron() {
 
 mount_iron() {
     user="${UID:-$(id -u)}"
+    sudo umount "$DEVICE" 2> /dev/null # desktop automount grabs the iron after each flash
     if ! sudo mount -t msdos -o uid="$user" "$DEVICE" "$DIR_TMP"; then
         echo "Failed to mount $DEVICE on $DIR_TMP"
         exit 1
