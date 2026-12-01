@@ -29,6 +29,9 @@ static void displayQCInputV(void);
 #if defined(POW_PD) || POW_PD_EXT == 2
 static void displayPDNegTimeout(void);
 static void displayUSBPDMode(void);
+#ifdef POW_EPR
+static void displayEPRSoftResetRecovery(void);
+#endif
 #endif /* POW_PD */
 
 static void displaySensitivity(void);
@@ -288,6 +291,10 @@ const menuitem powerMenu[] = {
   {SETTINGS_DESC(SettingsItemIndex::PDNegTimeout), nullptr, displayPDNegTimeout, nullptr, SettingsOptions::PDNegTimeout, SettingsItemIndex::PDNegTimeout, 6},
   /* Toggle PPS & EPR */
   {SETTINGS_DESC(SettingsItemIndex::USBPDMode), nullptr, displayUSBPDMode, nullptr, SettingsOptions::USBPDMode, SettingsItemIndex::USBPDMode, 4},
+#endif
+#ifdef POW_EPR
+  /* Recover EPR after a PD soft reset */
+  {SETTINGS_DESC(SettingsItemIndex::EPRSoftResetRecovery), nullptr, displayEPRSoftResetRecovery, nullptr, SettingsOptions::EPRSoftResetRecovery, SettingsItemIndex::EPRSoftResetRecovery, 7},
 #endif
   /* vvvv end of menu marker. DO NOT REMOVE vvvv */
   {0, nullptr, nullptr, nullptr, SettingsOptions::SettingsOptionsLength, SettingsItemIndex::NUM_ITEMS, 0}
@@ -942,6 +949,10 @@ static void displayDisplayRotation(void) {
 static void displayCoolingBlinkEnabled(void) { OLED::drawCheckbox(getSettingValue(SettingsOptions::CoolingTempBlink)); }
 
 static void displayBuzzerEnabled(void) { OLED::drawCheckbox(getSettingValue(SettingsOptions::BuzzerEnabled)); }
+
+#ifdef POW_EPR
+static void displayEPRSoftResetRecovery(void) { OLED::drawCheckbox(getSettingValue(SettingsOptions::EPRSoftResetRecovery)); }
+#endif
 
 #ifdef STATUS_LED_SETTING
 static void displayLEDMode(void) {

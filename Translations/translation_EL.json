@@ -362,6 +362,10 @@
     "LEDMode": {
       "displayText": "LEDs",
       "description": "Off, 1=status, 2=temperature, 3=power"
+    },
+    "EPRSoftResetRecovery": {
+      "displayText": "EPR reset\nrecovery",
+      "description": "Recover 28V EPR power after a USB-PD soft reset instead of rebooting"
     }
   }
 }

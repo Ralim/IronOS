@@ -617,6 +617,13 @@
       "maxLen2": 13,
       "include": ["STATUS_LED_SETTING"],
       "description": "Status LED mode: off, 1 = status, 2 = tip temperature, 3 = heater power."
+    },
+    {
+      "id": "EPRSoftResetRecovery",
+      "maxLen": 7,
+      "maxLen2": 15,
+      "include": ["POW_EPR"],
+      "description": "Accept the EPR capabilities a source re-sends after a USB-PD soft reset, instead of ignoring them until the source cuts power."
     }
   ]
 }

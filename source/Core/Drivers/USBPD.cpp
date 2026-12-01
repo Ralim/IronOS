@@ -47,6 +47,9 @@ void    USBPowerDelivery::IRQOccured() { pe.IRQOccured(); }
 bool    USBPowerDelivery::negotiationHasWorked() { return pe.pdHasNegotiated(); }
 uint8_t USBPowerDelivery::getStateNumber() { return pe.currentStateCode(true); }
 void    USBPowerDelivery::step() {
+#ifdef POW_EPR
+  pe.setEPRSoftResetRecovery(getSettingValue(SettingsOptions::EPRSoftResetRecovery));
+#endif
   while (pe.thread()) {
   }
 }

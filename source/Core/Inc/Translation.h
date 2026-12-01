@@ -118,6 +118,7 @@ enum class SettingsItemIndex : uint8_t {
   SolderingTipType,
   BuzzerEnabled,
   LEDMode,
+  EPRSoftResetRecovery,
   NUM_ITEMS,
 };
 

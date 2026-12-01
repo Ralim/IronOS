@@ -81,8 +81,9 @@ enum SettingsOptions {
   BuzzerEnabled                  = 56, // Buzzer on/off (devices with a buzzer)
   LEDMode                        = 57, // Status LED mode
   CalibrationOffset2             = 58, // Calibration offset for the second tip socket
+  EPRSoftResetRecovery           = 59, // Accept EPR capabilities after a PD soft reset
   //
-  SettingsOptionsLength = 59, // End marker
+  SettingsOptionsLength = 60, // End marker
 };
 
 // For every setting we need to store the min/max/increment values
