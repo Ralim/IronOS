@@ -7,7 +7,7 @@
       "message": "Erfolgreich\nkalibriert!"
     },
     "ResetOKMessage": {
-      "message": "Reset OK"
+      "message": "Zurücksetzen OK"
     },
     "SettingsResetMessage": {
       "message": "Einstellungen\nzurückgesetzt!"
@@ -109,22 +109,22 @@
   },
   "menuValues": {
     "USBPDModeDefault": {
-      "displayText": "Default\nMode"
+      "displayText": "Standart\nModus"
     },
     "USBPDModeNoDynamic": {
       "displayText": "No\nDynamic"
     },
     "USBPDModeSafe": {
-      "displayText": "Safe\nMode"
+      "displayText": "Schutz\nModus"
     },
     "TipTypeAuto": {
-      "displayText": "Auto\nSense"
+      "displayText": "Auto\nErkenung"
     },
     "TipTypeT12Long": {
-      "displayText": "TS100\nLong"
+      "displayText": "TS100\nLang"
     },
     "TipTypeT12Short": {
-      "displayText": "Pine\nShort"
+      "displayText": "Pine\nKurz"
     },
     "TipTypeT12PTS": {
       "displayText": "PTS\n200"
