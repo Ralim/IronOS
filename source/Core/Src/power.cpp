@@ -65,8 +65,11 @@ uint8_t X10WattsToPWM(int32_t x10Watts, uint8_t sample) {
   }
 
   // Calculate desired x10Watts as a percentage of availableW10
-  uint32_t pwm;
-  pwm = (powerPWM * x10Watts) / availableW10(sample);
+  const uint32_t maxWattsX10 = availableW10(sample);
+  if (maxWattsX10 == 0) {
+    return 0;
+  }
+  uint32_t pwm = (powerPWM * x10Watts) / maxWattsX10;
   if (pwm > powerPWM) {
     // constrain to max PWM counter
     pwm = powerPWM;
