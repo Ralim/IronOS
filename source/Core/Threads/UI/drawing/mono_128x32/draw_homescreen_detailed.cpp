@@ -2,9 +2,25 @@
 #include "ui_drawing.hpp"
 #include <OperatingModes.h>
 #ifdef OLED_128x32
-#ifdef OLED_128x32_DENSE_UI // dense layout + compact font, only on models with the flash for it (see Sequre configuration.h)
 
 extern uint8_t disconnectedTipF[sizeof(disconnectedTip)];
+
+static void drawDisconnectedTipAndVoltage() {
+  constexpr int16_t iconWidth = 56;
+  constexpr int16_t readoutWidth = 4 * 12 + 8; // Large NN.N and small V.
+  constexpr int16_t margin = (OLED_WIDTH - iconWidth - readoutWidth) / 2;
+  const bool rotated = OLED::getRotation();
+  OLED::drawArea(rotated ? OLED_WIDTH - iconWidth : 0, 0, iconWidth, 32, rotated ? disconnectedTipF : disconnectedTip);
+  OLED::setCursor(rotated ? margin : iconWidth + margin, 4);
+  const uint32_t voltageX10 = getInputVoltageX10(getSettingValue(SettingsOptions::VoltageDiv), 0);
+  OLED::printNumber(voltageX10 / 10, 2, FontStyle::LARGE);
+  OLED::print(LargeSymbolDot, FontStyle::LARGE);
+  OLED::printNumber(voltageX10 % 10, 1, FontStyle::LARGE);
+  OLED::setCursor(OLED::getCursorX(), 12);
+  OLED::print(SmallSymbolVolts, FontStyle::SMALL);
+}
+
+#ifdef OLED_128x32_DENSE_UI // dense layout + compact font, only on models with the flash for it (see Sequre configuration.h)
 
 /*
  * Idle data view (right handed; blocks swap for left handed):
@@ -20,19 +36,7 @@ void ui_draw_homescreen_detailed(TemperatureType_t tipTemp) {
   const int16_t infoX      = leftHanded ? 0 : 60;
 
   if (isTipDisconnected()) {
-    if (leftHanded) {
-      OLED::drawArea(54, 0, 56, 32, disconnectedTipF);
-      OLED::setCursor(-1, 4);
-    } else {
-      OLED::drawArea(0, 0, 56, 32, disconnectedTip);
-      OLED::setCursor(56, 4);
-    }
-    uint32_t Vlt = getInputVoltageX10(getSettingValue(SettingsOptions::VoltageDiv), 0);
-    OLED::printNumber(Vlt / 10, 2, FontStyle::LARGE);
-    OLED::print(LargeSymbolDot, FontStyle::LARGE);
-    OLED::printNumber(Vlt % 10, 1, FontStyle::LARGE);
-    OLED::setCursor(OLED::getCursorX(), 12);
-    OLED::print(SmallSymbolVolts, FontStyle::SMALL);
+    drawDisconnectedTipAndVoltage();
     return;
   }
 
@@ -90,31 +94,9 @@ void ui_draw_homescreen_detailed(TemperatureType_t tipTemp) {
 
 extern uint8_t buttonAF[sizeof(buttonA)];
 extern uint8_t buttonBF[sizeof(buttonB)];
-extern uint8_t disconnectedTipF[sizeof(disconnectedTip)];
-
 void ui_draw_homescreen_detailed(TemperatureType_t tipTemp) {
   if (isTipDisconnected()) {
-    if (OLED::getRotation()) {
-      // in right handed mode we want to draw over the first part
-      OLED::drawArea(54, 0, 56, 32, disconnectedTipF);
-    } else {
-      OLED::drawArea(0, 0, 56, 32, disconnectedTip);
-    }
-    if (OLED::getRotation()) {
-      OLED::setCursor(-1, 0);
-    } else {
-      OLED::setCursor(56, 0);
-    }
-    uint32_t Vlt = getInputVoltageX10(getSettingValue(SettingsOptions::VoltageDiv), 0);
-    OLED::printNumber(Vlt / 10, 2, FontStyle::LARGE);
-    OLED::print(LargeSymbolDot, FontStyle::LARGE);
-    OLED::printNumber(Vlt % 10, 1, FontStyle::LARGE);
-    if (OLED::getRotation()) {
-      OLED::setCursor(48, 8);
-    } else {
-      OLED::setCursor(91, 8);
-    }
-    OLED::print(SmallSymbolVolts, FontStyle::SMALL);
+    drawDisconnectedTipAndVoltage();
   } else {
     // One-line LARGE (12x24) tip temperature flush to one edge, vertically
     // centred; two SMALL (8x16) status rows (set-temp, voltage) flush to the
