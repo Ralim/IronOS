@@ -134,7 +134,11 @@ static bool showSolderingTipType(void);
 #ifdef OLED_128x32
 #define VALUE_FONT        FontStyle::SMALL
 #define VALUE_SYMBOL(sym) SmallSymbol##sym
+#ifdef OLED_128x64
+#define VALUE_Y           (OLED_HEIGHT / 2)
+#else
 #define VALUE_Y           8
+#endif
 #else
 #define VALUE_FONT        FontStyle::LARGE
 #define VALUE_SYMBOL(sym) LargeSymbol##sym
@@ -997,10 +1001,10 @@ static void displayLogoTime(void) {
     OLED::drawUnavailableIcon();
     break;
   case logoMode_t::ONETIME:
-    OLED::drawArea(OLED_WIDTH - OLED_HEIGHT - 2, 0, OLED_HEIGHT, OLED_HEIGHT, RepeatOnce);
+    OLED::drawArea(OLED_WIDTH - OLED_ICON_SIZE - 2, OLED_HEIGHT - OLED_ICON_SIZE, OLED_ICON_SIZE, OLED_ICON_SIZE, RepeatOnce);
     break;
   case logoMode_t::INFINITY:
-    OLED::drawArea(OLED_WIDTH - OLED_HEIGHT - 2, 0, OLED_HEIGHT, OLED_HEIGHT, RepeatInf);
+    OLED::drawArea(OLED_WIDTH - OLED_ICON_SIZE - 2, OLED_HEIGHT - OLED_ICON_SIZE, OLED_ICON_SIZE, OLED_ICON_SIZE, RepeatInf);
     break;
   default:
     OLED::printNumber(getSettingValue(SettingsOptions::LOGOTime), 1, VALUE_FONT);
@@ -1132,7 +1136,12 @@ static bool animOpenState = false;
 static void displayMenu(size_t index) {
   // Call into the menu
   // Draw title
-  OLED::printWholeScreen(translatedString(Tr->SettingsMenuEntries[index]));
+#ifdef OLED_128x64
+  constexpr uint8_t titleY = 16;
+#else
+  constexpr uint8_t titleY = 0;
+#endif
+  OLED::printWholeScreen(translatedString(Tr->SettingsMenuEntries[index]), titleY);
   static TickType_t menuSwitchLoopTick = 0;
   static size_t     menuCurrentIndex   = sizeof(rootSettingsMenu) + 1;
   TickType_t        step               = TICKS_100MS * 5;
@@ -1168,7 +1177,7 @@ static void displayMenu(size_t index) {
   // 16 pixel wide image
   // less 2 pixel wide scrolling indicator
 
-  OLED::drawArea(OLED_WIDTH - SETTINGS_ICON_WIDTH - 2, 0, SETTINGS_ICON_WIDTH, SETTINGS_ICON_HEIGHT, (&SettingsMenuIcons[index][(SETTINGS_ICON_WIDTH * (SETTINGS_ICON_HEIGHT / 8)) * currentFrame]));
+  OLED::drawArea(OLED_WIDTH - SETTINGS_ICON_WIDTH - 2, titleY, SETTINGS_ICON_WIDTH, SETTINGS_ICON_HEIGHT, (&SettingsMenuIcons[index][(SETTINGS_ICON_WIDTH * (SETTINGS_ICON_HEIGHT / 8)) * currentFrame]));
 }
 
 #if defined(POW_DC) || defined(POW_QC) || defined(POW_PD)

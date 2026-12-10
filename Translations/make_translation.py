@@ -552,21 +552,34 @@ def get_terminus_bytes(sym: str, size: str) -> bytes:
     return bytes(bs)
 
 
-def make_terminus_table_cpp(name: str, size: str, sym_list: List[str]) -> str:
+def terminus_glyph(sym: str, size: str, fallback: Optional[Dict[str, bytes]]) -> bytes:
+    glyph = get_terminus_bytes(sym, size)
+    if fallback is not None and not any(glyph) and sym in fallback:
+        # Keep the original 12x16 glyph centred in the 12x24 cell.
+        source = fallback[sym]
+        pixels = bytearray(36)
+        for x in range(12):
+            column = (source[x] | (source[x + 12] << 8)) << 4
+            for page in range(3):
+                pixels[page * 12 + x] = (column >> (8 * page)) & 0xFF
+        return bytes(pixels)
+    return glyph
+
+
+def make_terminus_table_cpp(
+    name: str, size: str, sym_list: List[str], fallback: Optional[Dict[str, bytes]] = None
+) -> str:
     out = f"const uint8_t {name}[] = {{\n"
     for i, sym in enumerate(sym_list):
-        out += (
-            f"{bytes_to_c_hex(get_terminus_bytes(sym, size))}//0x{i + 2:X} -> {sym}\n"
-        )
+        out += f"{bytes_to_c_hex(terminus_glyph(sym, size, fallback))}//0x{i + 2:X} -> {sym}\n"
     out += f"}}; // {name}\n"
     return out
 
 
-def terminus_block_bytes(size: str, sym_list: List[str]) -> bytes:
-    out = bytearray()
-    for sym in sym_list:
-        out.extend(get_terminus_bytes(sym, size))
-    return bytes(out)
+def terminus_block_bytes(
+    size: str, sym_list: List[str], fallback: Optional[Dict[str, bytes]] = None
+) -> bytes:
+    return b"".join(terminus_glyph(sym, size, fallback) for sym in sym_list)
 
 
 def get_bytes_from_font_index(index: int) -> bytes:
@@ -956,6 +969,7 @@ def prepare_languages(
 
 def render_font_block(data: LanguageData, f: TextIO, compress_font: bool = False):
     font_map = data.font_map
+    large_fallback = font_map.font12_maps if "OLED_128x64" in BUILD_MACROS else None
 
     small_font_symbol_conversion_table = build_symbol_conversion_map(
         data.small_text_symbols
@@ -970,12 +984,20 @@ def render_font_block(data: LanguageData, f: TextIO, compress_font: bool = False
         # 6x8/12x16. Same array names so FontSectionInfo is unchanged.
         f.write("#ifdef OLED_128x32\n")
         f.write(
-            make_terminus_table_cpp("USER_FONT_12", "12x24", data.large_text_symbols)
+            make_terminus_table_cpp(
+                "USER_FONT_12", "12x24", data.large_text_symbols, large_fallback
+            )
         )
         f.write(
             make_terminus_table_cpp("USER_FONT_6x8", "8x16", data.small_text_symbols)
         )
-        f.write("#ifdef OLED_128x32_DENSE_UI\n")
+        f.write("#if defined(OLED_128x64)\n")
+        f.write(
+            make_font_table_named_cpp(
+                "USER_FONT_6x8_COMPACT", data.small_text_symbols, font_map.font06_maps
+            )
+        )
+        f.write("#elif defined(OLED_128x32_DENSE_UI)\n")
         f.write(make_font_table_06_compact_cpp(data.small_text_symbols, font_map))
         f.write("#else\n")
         f.write("#define USER_FONT_6x8_COMPACT USER_FONT_6x8\n")
@@ -1012,13 +1034,19 @@ def render_font_block(data: LanguageData, f: TextIO, compress_font: bool = False
         # hand-drawn fonts. Same array/buffer names so FontSectionInfo is
         # unchanged (sizes via sizeof).
         f.write("#ifdef OLED_128x32\n")
-        t12 = terminus_block_bytes("12x24", data.large_text_symbols)
+        t12 = terminus_block_bytes("12x24", data.large_text_symbols, large_fallback)
         t06 = terminus_block_bytes("8x16", data.small_text_symbols)
         emit_compressed("font_12x16_brieflz", t12)
         emit_compressed("font_06x08_brieflz", t06)
         f.write(f"static uint8_t font12_out_buffer[{len(t12)}];\n")
         f.write(f"static uint8_t font06_out_buffer[{len(t06)}];\n")
-        f.write("#ifdef OLED_128x32_DENSE_UI\n")
+        f.write("#if defined(OLED_128x64)\n")
+        f.write(
+            make_font_table_named_cpp(
+                "USER_FONT_6x8_COMPACT", data.small_text_symbols, font_map.font06_maps
+            )
+        )
+        f.write("#elif defined(OLED_128x32_DENSE_UI)\n")
         f.write(make_font_table_06_compact_cpp(data.small_text_symbols, font_map))
         f.write("#else\n")
         f.write("#define USER_FONT_6x8_COMPACT font06_out_buffer\n")

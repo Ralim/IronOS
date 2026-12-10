@@ -24,7 +24,9 @@ static void printShortDescription(SettingsItemIndex settingsItemIndex, uint16_t 
   OLED::printWholeScreen(translatedString(Tr->SettingsShortNames[shortDescIndex]));
 
   // prepare cursor for value (make room for the scroll indicator)
-#ifdef OLED_128x32
+#ifdef OLED_128x64
+  OLED::setCursor(0, OLED_HEIGHT / 2);
+#elif defined(OLED_128x32)
   // The per-setting column is tuned for a 96px panel; on the wider 128px panel
   // shift the value right to keep it edge-aligned, and centre the 16px value font.
   OLED::setCursor((cursorCharPosition * FONT_12_WIDTH - 2) + (OLED_WIDTH - 96), 8);
@@ -68,6 +70,42 @@ uint16_t getMenuLength(const menuitem *menu, const uint16_t stop) {
   }
   return counter;
 }
+
+#ifdef OLED_128x64
+static const char *rootCategoryTitle(uint16_t index) {
+#if !defined(POW_DC) && !defined(POW_QC) && !defined(POW_PD)
+  ++index;
+#endif
+  const auto &titles = Tr->SettingsMenuEntries;
+  const auto language = settings_item_index(SettingsItemIndex::LanguageSwitch);
+  return translatedString(index < sizeof(titles) / sizeof(*titles) ? titles[index] : Tr->SettingsShortNames[language]);
+}
+
+static void drawRootCategories(uint16_t selected) {
+  const char *previous = nullptr;
+  for (uint16_t index = 0; index < selected; ++index) {
+    if (!rootSettingsMenu[index].isVisible || rootSettingsMenu[index].isVisible()) {
+      previous = rootCategoryTitle(index);
+    }
+  }
+  if (previous) {
+    OLED::printCompactMenuLabel(previous, 8, 0);
+  }
+
+  if (rootSettingsMenu[selected].draw == settings_displayLanguageSwitch) {
+    OLED::printWholeScreen(rootCategoryTitle(selected), 16);
+  } else {
+    rootSettingsMenu[selected].draw();
+  }
+
+  for (uint16_t index = selected + 1; rootSettingsMenu[index].draw; ++index) {
+    if (!rootSettingsMenu[index].isVisible || rootSettingsMenu[index].isVisible()) {
+      OLED::printCompactMenuLabel(rootCategoryTitle(index), 8, 48);
+      break;
+    }
+  }
+}
+#endif
 
 OperatingMode moveToNextEntry(guiContext *cxt) {
   uint16_t *mainEntry         = &(cxt->scratch_state.state1);
@@ -141,7 +179,14 @@ OperatingMode gui_SettingsMenu(const ButtonState buttons, guiContext *cxt) {
     currentMenu   = subSettingsMenus[*mainEntry];
     currentScreen = (*subEntry) - 1;
   }
-  render_menu(&(currentMenu[currentScreen]), cxt);
+#ifdef OLED_128x64
+  if (*subEntry == 0) {
+    drawRootCategories(currentScreen);
+  } else
+#endif
+  {
+    render_menu(&currentMenu[currentScreen], cxt);
+  }
 
   // Update the cached menu length if unknown
   if (*currentMenuLength == 0) {
