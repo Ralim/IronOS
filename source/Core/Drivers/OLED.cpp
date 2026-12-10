@@ -903,7 +903,7 @@ void OLED::drawArea(int16_t x, int8_t y, uint8_t width, uint8_t height, const ui
   if (x <= -width) {
     return; // cutoffleft
   }
-  if (x > OLED_WIDTH) {
+  if (x >= OLED_WIDTH) {
     return; // cutoff right
   }
 
@@ -917,13 +917,12 @@ void OLED::drawArea(int16_t x, int8_t y, uint8_t width, uint8_t height, const ui
   if (x + width > OLED_WIDTH) {
     visibleEnd = OLED_WIDTH - x;
   }
-  uint8_t rowsDrawn = 0;
-  while (height > 0) {
-    for (uint8_t xx = visibleStart; xx < visibleEnd; xx++) {
-      stripPointers[(y / 8) + rowsDrawn][x + xx] = ptr[xx + (rowsDrawn * width)];
+  for (int row = 0; row < height / 8 && y / 8 + row < OLED_HEIGHT / 8; ++row) {
+    const int page = y / 8 + row;
+    if (page < 0) {
+      continue;
     }
-    height -= 8;
-    rowsDrawn++;
+    memcpy(stripPointers[page] + (x + visibleStart), ptr + row * width + visibleStart, visibleEnd - visibleStart);
   }
 }
 
@@ -934,7 +933,7 @@ void OLED::drawAreaSwapped(int16_t x, int8_t y, uint8_t width, uint8_t height, c
   if (x <= -width) {
     return; // cutoffleft
   }
-  if (x > OLED_WIDTH) {
+  if (x >= OLED_WIDTH) {
     return; // cutoff right
   }
 
@@ -949,14 +948,15 @@ void OLED::drawAreaSwapped(int16_t x, int8_t y, uint8_t width, uint8_t height, c
     visibleEnd = OLED_WIDTH - x;
   }
 
-  uint8_t rowsDrawn = 0;
-  while (height > 0) {
-    for (uint8_t xx = visibleStart; xx < visibleEnd; xx += 2) {
-      stripPointers[(y / 8) + rowsDrawn][x + xx]     = ptr[xx + 1 + (rowsDrawn * width)];
-      stripPointers[(y / 8) + rowsDrawn][x + xx + 1] = ptr[xx + (rowsDrawn * width)];
+  for (int row = 0; row < height / 8 && y / 8 + row < OLED_HEIGHT / 8; ++row) {
+    const int page = y / 8 + row;
+    if (page < 0) {
+      continue;
     }
-    height -= 8;
-    rowsDrawn++;
+    for (uint8_t xx = visibleStart; xx < visibleEnd; xx++) {
+      const int swapped = xx ^ 1;
+      stripPointers[page][x + xx] = ptr[(swapped < width ? swapped : xx) + row * width];
+    }
   }
 }
 
@@ -965,7 +965,7 @@ void OLED::fillArea(int16_t x, int8_t y, uint8_t wide, uint8_t height, const uin
   if (x <= -wide) {
     return; // cutoffleft
   }
-  if (x > OLED_WIDTH) {
+  if (x >= OLED_WIDTH) {
     return; // cutoff right
   }
 
@@ -980,13 +980,12 @@ void OLED::fillArea(int16_t x, int8_t y, uint8_t wide, uint8_t height, const uin
     visibleEnd = OLED_WIDTH - x;
   }
 
-  uint8_t rowsDrawn = 0;
-  while (height > 0) {
-    for (uint8_t xx = visibleStart; xx < visibleEnd; xx++) {
-      stripPointers[(y / 8) + rowsDrawn][x + xx] = value;
+  for (int row = 0; row < height / 8 && y / 8 + row < OLED_HEIGHT / 8; ++row) {
+    const int page = y / 8 + row;
+    if (page < 0) {
+      continue;
     }
-    height -= 8;
-    rowsDrawn++;
+    memset(stripPointers[page] + (x + visibleStart), value, visibleEnd - visibleStart);
   }
 }
 
