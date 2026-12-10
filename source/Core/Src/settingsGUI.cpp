@@ -14,6 +14,7 @@
 #include "cmsis_os.h"
 #include "configuration.h"
 #include "main.hpp"
+#include "power.hpp"
 #include "ui_drawing.hpp"
 
 #ifdef POW_DC
@@ -1037,10 +1038,31 @@ static void displayBluetoothLE(void) {
 #endif /* BLE_ENABLED */
 
 static void displayPowerLimit(void) {
-  if (getSettingValue(SettingsOptions::PowerLimit) == 0) {
-    OLED::drawUnavailableIcon();
+  const uint16_t requestedWatts = getSettingValue(SettingsOptions::PowerLimit);
+  const int32_t availableX10 = getX10WattageLimits();
+  if (availableX10 >= 0 && (!requestedWatts || availableX10 < requestedWatts * 10)) {
+    const int16_t x = OLED::getCursorX();
+#ifdef OLED_128x32
+    constexpr int lineHeight = 16;
+    constexpr int charWidth  = 8;
+#else
+    constexpr int lineHeight = 8;
+    constexpr int charWidth  = 6;
+#endif
+    OLED::setCursor(x, OLED_HEIGHT - 2 * lineHeight);
+    if (requestedWatts) {
+      OLED::printNumber(requestedWatts, 3, FontStyle::SMALL, true);
+      OLED::print(SmallSymbolWatts, FontStyle::SMALL);
+    } else {
+      OLED::print(SmallSymbolMinus, FontStyle::SMALL);
+    }
+    OLED::setCursor(x, OLED_HEIGHT - lineHeight);
+    // A translated label and a three-digit value need seven character cells.
+    OLED::print(x + 7 * charWidth < OLED_WIDTH ? SmallSymbolMax : SmallSymbolSlash, FontStyle::SMALL);
+    OLED::printNumber(availableX10 / 10, 3, FontStyle::SMALL, true);
+    OLED::print(SmallSymbolWatts, FontStyle::SMALL);
   } else {
-    OLED::printNumber(getSettingValue(SettingsOptions::PowerLimit), 3, VALUE_FONT);
+    OLED::printNumber(requestedWatts, 3, VALUE_FONT);
     OLED::print(VALUE_SYMBOL(Watts), VALUE_FONT);
   }
 }

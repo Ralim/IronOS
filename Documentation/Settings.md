@@ -393,7 +393,7 @@ Enables BLE (+=full access | R=read-only)
 
 ### Setting: Power limit
 
-Allows setting a custom wattage for the device to aim to keep the AVERAGE power below. The unit can't control its peak power no matter how you set this. (Except for MHP30 which will regulate nicely to this). If USB-PD is in use, the limit will be set to the lower of this and the supplies advertised wattage.
+Allows setting a custom wattage for the device to aim to keep the AVERAGE power below. The unit can't control its peak power no matter how you set this. (Except for MHP30 which will regulate nicely to this). When available power is lower, the menu shows the selected limit and a second line with the effective maximum. The effective value follows the negotiated power supply, the tip and any hardware or temperature limits. The selected value is kept so it applies again when additional power is available.
 
 On device help text:
 
