@@ -56,8 +56,7 @@ void render_menu(const menuitem *item, guiContext *cxt) {
   item->draw();
   if (item->description) {
     const auto elapsed = xTaskGetTickCount() - lastButtonTime;
-    drawScrollingMenuLine(translatedString(Tr->SettingsDescriptions[item->description - 1]),
-                          elapsed > HELP_TEXT_TIMEOUT_TICKS ? elapsed - HELP_TEXT_TIMEOUT_TICKS : 0, 16);
+    drawScrollingMenuLine(translatedString(Tr->SettingsDescriptions[item->description - 1]), elapsed > HELP_TEXT_TIMEOUT_TICKS ? elapsed - HELP_TEXT_TIMEOUT_TICKS : 0, 16);
   }
 #else
   // If recent interaction or not help text draw the entry
@@ -99,8 +98,8 @@ static const char *rootCategoryTitle(uint16_t index) {
 #if !defined(POW_DC) && !defined(POW_QC) && !defined(POW_PD)
   ++index;
 #endif
-  const auto &titles = Tr->SettingsMenuEntries;
-  const auto language = settings_item_index(SettingsItemIndex::LanguageSwitch);
+  const auto &titles   = Tr->SettingsMenuEntries;
+  const auto  language = settings_item_index(SettingsItemIndex::LanguageSwitch);
   return translatedString(index < sizeof(titles) / sizeof(*titles) ? titles[index] : Tr->SettingsShortNames[language]);
 }
 

@@ -39,11 +39,11 @@ extern "C" {
 
 #ifdef OLED_128x32
 
-#define OLED_WIDTH           128
+#define OLED_WIDTH 128
 #ifdef OLED_128x64
-#define OLED_HEIGHT          64
+#define OLED_HEIGHT 64
 #else
-#define OLED_HEIGHT          32
+#define OLED_HEIGHT 32
 #endif
 #define OLED_ICON_SIZE       32
 #define OLED_GRAM_START      0x00 // Should be 0x00 when we have full width
@@ -168,7 +168,7 @@ private:
   static void         drawChar(uint16_t charCode, FontStyle fontStyle, const uint8_t soft_x_limit); // Draw a character to the current cursor location
   static void         setFramebuffer(uint8_t *buffer);
   static uint8_t     *stripPointers[OLED_HEIGHT / 8]; // Pointers to the strips to allow for buffer having extra content
-  static bool         inLeftHandedMode; // Whether the screen is in left or not (used for offsets in GRAM)
+  static bool         inLeftHandedMode;               // Whether the screen is in left or not (used for offsets in GRAM)
   static bool         initDone;
   static DisplayState displayState;
   static int16_t      cursor_x, cursor_y;

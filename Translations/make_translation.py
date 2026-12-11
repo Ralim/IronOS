@@ -573,7 +573,10 @@ def terminus_glyph(sym: str, size: str, fallback: Optional[Dict[str, bytes]]) ->
 
 
 def make_terminus_table_cpp(
-    name: str, size: str, sym_list: List[str], fallback: Optional[Dict[str, bytes]] = None
+    name: str,
+    size: str,
+    sym_list: List[str],
+    fallback: Optional[Dict[str, bytes]] = None,
 ) -> str:
     out = f"const uint8_t {name}[] = {{\n"
     for i, sym in enumerate(sym_list):

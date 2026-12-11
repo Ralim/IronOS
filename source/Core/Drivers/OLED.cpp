@@ -353,9 +353,9 @@ void OLED::drawChar(const uint16_t charCode, const FontStyle fontStyle, const ui
  */
 void OLED::drawScrollIndicator(uint8_t y, uint8_t height) {
   for (int page = 0; page < OLED_HEIGHT / 8; ++page) {
-    const int pageY = page * 8;
-    const int first = std::clamp(int(y) - pageY, 0, 8);
-    const int end = std::clamp(int(y) + height - pageY, 0, 8);
+    const int pageY                     = page * 8;
+    const int first                     = std::clamp(int(y) - pageY, 0, 8);
+    const int end                       = std::clamp(int(y) + height - pageY, 0, 8);
     stripPointers[page][OLED_WIDTH - 1] = (0xFFu << first) & (0xFFu >> (8 - end));
   }
 }
@@ -779,11 +779,11 @@ void OLED::print(const char *const str, FontStyle fontStyle, uint8_t len, const 
 
 #ifdef OLED_128x64
 void OLED::printCompactMenuLabel(const char *string, int16_t x, uint8_t y, bool wrap) {
-  constexpr int previewHeight = 16;
-  const auto *text = reinterpret_cast<const uint8_t *>(string);
-  const bool useLargeGlyphs = *text == 1;
+  constexpr int previewHeight  = 16;
+  const auto   *text           = reinterpret_cast<const uint8_t *>(string);
+  const bool    useLargeGlyphs = *text == 1;
   text += useLargeGlyphs;
-  const int width = useLargeGlyphs ? 10 : 6;
+  const int width  = useLargeGlyphs ? 10 : 6;
   const int height = useLargeGlyphs ? 16 : 8;
   setCursor(x, y);
   while (*text) {
@@ -807,10 +807,10 @@ void OLED::printCompactMenuLabel(const char *string, int16_t x, uint8_t y, bool 
 
     // Large-only labels (notably CJK) need more pixels to stay legible.
     const auto *source = FontSectionInfo.font12_start_ptr + (index - 2) * 36;
-    uint8_t pixels[20]{};
+    uint8_t     pixels[20]{};
     for (int col = 0; col < width; ++col) {
-      const int sourceCol = (2 * col + 1) * 12 / (2 * width);
-      const uint32_t column = source[sourceCol] | uint32_t(source[sourceCol + 12]) << 8 | uint32_t(source[sourceCol + 24]) << 16;
+      const int      sourceCol = (2 * col + 1) * 12 / (2 * width);
+      const uint32_t column    = source[sourceCol] | uint32_t(source[sourceCol + 12]) << 8 | uint32_t(source[sourceCol + 24]) << 16;
       // The native CJK glyph is 16 px tall and padded by four rows on either side.
       uint16_t compact = column >> 4;
       if (column & 0xF0000F) {
@@ -819,7 +819,7 @@ void OLED::printCompactMenuLabel(const char *string, int16_t x, uint8_t y, bool 
           compact |= ((column >> ((2 * row + 1) * 24 / (2 * height))) & 1) << row;
         }
       }
-      pixels[col] = compact & 0xFF;
+      pixels[col]         = compact & 0xFF;
       pixels[col + width] = compact >> 8;
     }
     drawArea(cursor_x, cursor_y, width, height, pixels);

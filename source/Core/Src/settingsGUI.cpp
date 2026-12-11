@@ -136,9 +136,9 @@ static bool showSolderingTipType(void);
 #define VALUE_FONT        FontStyle::SMALL
 #define VALUE_SYMBOL(sym) SmallSymbol##sym
 #ifdef OLED_128x64
-#define VALUE_Y           (OLED_HEIGHT / 2)
+#define VALUE_Y (OLED_HEIGHT / 2)
 #else
-#define VALUE_Y           8
+#define VALUE_Y 8
 #endif
 #else
 #define VALUE_FONT        FontStyle::LARGE
@@ -1039,7 +1039,7 @@ static void displayBluetoothLE(void) {
 
 static void displayPowerLimit(void) {
   const uint16_t requestedWatts = getSettingValue(SettingsOptions::PowerLimit);
-  const int32_t availableX10 = getX10WattageLimits();
+  const int32_t  availableX10   = getX10WattageLimits();
   if (availableX10 > 0 && (!requestedWatts || availableX10 < requestedWatts * 10)) {
     const int16_t x = OLED::getCursorX();
 #ifdef OLED_128x32
@@ -1201,7 +1201,8 @@ static void displayMenu(size_t index) {
   // 16 pixel wide image
   // less 2 pixel wide scrolling indicator
 
-  OLED::drawArea(OLED_WIDTH - SETTINGS_ICON_WIDTH - 2, titleY, SETTINGS_ICON_WIDTH, SETTINGS_ICON_HEIGHT, (&SettingsMenuIcons[index][(SETTINGS_ICON_WIDTH * (SETTINGS_ICON_HEIGHT / 8)) * currentFrame]));
+  OLED::drawArea(OLED_WIDTH - SETTINGS_ICON_WIDTH - 2, titleY, SETTINGS_ICON_WIDTH, SETTINGS_ICON_HEIGHT,
+                 (&SettingsMenuIcons[index][(SETTINGS_ICON_WIDTH * (SETTINGS_ICON_HEIGHT / 8)) * currentFrame]));
 }
 
 #if defined(POW_DC) || defined(POW_QC) || defined(POW_PD)
