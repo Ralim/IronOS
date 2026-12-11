@@ -1,0 +1,25 @@
+name: PTS200 CI
+
+on:
+  push:
+  pull_request:
+    branches: [dev, main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.5.3
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build PTS200
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          source "$IDF_PATH/export.sh"
+          python -m pip install -r Translations/requirements.txt
+          idf.py -C source/PTS200 -B build-pts200 -D IDF_TARGET=esp32s2 build
+      - name: Test board logic
+        run: |
+          c++ -std=c++17 -Wall -Wextra -Werror -I source/Core/BSP/PTS200 \
+            source/PTS200/tests/board_logic.cpp -o /tmp/pts200-board-logic
+          /tmp/pts200-board-logic

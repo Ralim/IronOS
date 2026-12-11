@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Activează BLE"
     },
+    "HeatLogging": {
+      "displayText": "Jurnal de încălzire",
+      "description": "Salvează diverse valori în memoria flash pentru citire ulterioară."
+    },
     "PowerLimit": {
       "displayText": "Putere\nlimită",
       "description": "Puterea maximă pe care letconul o poate folosi (W=watt)"

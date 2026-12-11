@@ -10,6 +10,7 @@
   - Flashing the firmware
       - [HS-01](../Documentation/Flashing/HS01.md)
       - [MHP30](../Documentation/Flashing/MHP30.md)
+      - [PTS200 (experimental)](../Documentation/Flashing/PTS200.md)
       - [Pinecil V1](../Documentation/Flashing/Pinecil%20V1.md)
       - [Pinecil V2](../Documentation/Flashing/Pinecil%20V2.md)
       - [TS80(P)](../Documentation/Flashing/TS80(P).md)

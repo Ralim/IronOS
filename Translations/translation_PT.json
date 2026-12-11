@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Ativa o Bluetooth Low Energy (BLE)"
     },
+    "HeatLogging": {
+      "displayText": "Registo térmico",
+      "description": "Guarda vários valores na memória flash para leitura posterior."
+    },
     "PowerLimit": {
       "displayText": "Limite\npotência",
       "description": "Potência máxima a usar (W=watt)"

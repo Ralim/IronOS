@@ -9,9 +9,16 @@
 #include <Settings.h>
 #include <power.hpp>
 
+#ifdef MODEL_PTS200
+uint16_t getPTS200PowerFrameDuty();
+uint16_t getPTS200AppliedWattsX10();
+#endif
+
+#ifndef MODEL_PTS200
 static int32_t PWMToX10Watts(uint8_t pwm, uint8_t sample);
-const int      fastPWMChangeoverPoint     = 128;
-const int      fastPWMChangeoverTolerance = 16;
+#endif
+const int fastPWMChangeoverPoint     = 128;
+const int fastPWMChangeoverTolerance = 16;
 
 expMovingAverage<uint32_t, wattHistoryFilter> x10WattHistory = {0};
 
@@ -31,9 +38,11 @@ void setTipX10Watts(int32_t mw) {
   int32_t    outputPWMLevel   = X10WattsToPWM(mw, 1);
   const bool shouldUseFastPWM = shouldBeUsingFastPWMMode(outputPWMLevel);
   setTipPWM(outputPWMLevel, shouldUseFastPWM);
-  uint32_t actualMilliWatts = PWMToX10Watts(outputPWMLevel, 0);
-
-  x10WattHistory.update(actualMilliWatts);
+#ifdef MODEL_PTS200
+  x10WattHistory.update(getPTS200AppliedWattsX10());
+#else
+  x10WattHistory.update(PWMToX10Watts(outputPWMLevel, 0));
+#endif
 }
 
 uint32_t availableW10(uint8_t sample) {
@@ -51,7 +60,11 @@ uint32_t availableW10(uint8_t sample) {
 
   // avMw=(AvMw*powerPWM)/totalPWM.
   availableWattsX10 = availableWattsX10 * powerPWM;
+#ifdef MODEL_PTS200
+  availableWattsX10 /= getPTS200PowerFrameDuty();
+#else
   availableWattsX10 /= totalPWM;
+#endif
 
   // availableMilliWattsX10 is now an accurate representation
   return availableWattsX10;
@@ -77,8 +90,10 @@ uint8_t X10WattsToPWM(int32_t x10Watts, uint8_t sample) {
   return pwm;
 }
 
+#ifndef MODEL_PTS200
 static int32_t PWMToX10Watts(uint8_t pwm, uint8_t sample) {
   uint32_t maxMW = availableW10(sample); // Get the milliwatts for the max pwm period
   // Then convert pwm into percentage of powerPWM to get the percentage of the max mw
   return (((uint32_t)pwm) * maxMW) / powerPWM;
 }
+#endif

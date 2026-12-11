@@ -14,6 +14,9 @@
 #include "history.hpp"
 #include "main.hpp"
 #include "power.hpp"
+#ifdef MODEL_PTS200
+#include "HeaterFrame.hpp"
+#endif
 #include "task.h"
 
 #ifdef POW_PD
@@ -30,9 +33,12 @@ int32_t                    powerSupplyWattageLimit     = 0;
 uint8_t                    heaterThermalRunawayCounter = 0;
 
 static int32_t getPIDResultX10Watts(TemperatureType_t set_point, TemperatureType_t current_value);
-static void    detectThermalRunaway(const TemperatureType_t currentTipTempInC, const uint32_t x10WattsOut);
-static void    setOutputx10WattsViaFilters(int32_t x10Watts);
-int32_t        getX10WattageLimits();
+#ifdef MODEL_PTS200
+static PTS200::SongguoPid songguoPid;
+#endif
+static void detectThermalRunaway(const TemperatureType_t currentTipTempInC, const uint32_t x10WattsOut);
+static void setOutputx10WattsViaFilters(int32_t x10Watts);
+int32_t     getX10WattageLimits();
 
 /* StartPIDTask function */
 void startPIDTask(void const *argument __unused) {
@@ -117,6 +123,9 @@ void startPIDTask(void const *argument __unused) {
         x10WattsOut = getPIDResultX10Watts(PIDTempTarget, currentTipTempInC);
         detectThermalRunaway(currentTipTempInC, x10WattsOut);
       } else {
+#ifdef MODEL_PTS200
+        songguoPid.update(0, currentTipTempInC);
+#endif
         detectThermalRunaway(currentTipTempInC, 0);
       }
       setOutputx10WattsViaFilters(x10WattsOut);
@@ -222,6 +231,10 @@ template <class T = TemperatureType_t> struct Integrator {
 };
 #endif
 int32_t getPIDResultX10Watts(TemperatureType_t set_point, TemperatureType_t current_reading) {
+#ifdef MODEL_PTS200
+  const auto duty = songguoPid.update(set_point, current_reading);
+  return (availableW10(0) * duty + PTS200::maxDuty - 1) / PTS200::maxDuty;
+#else
   static TickType_t lastCall = 0;
   const TickType_t  now      = xTaskGetTickCount();
   const TickType_t  elapsed  = now - lastCall;
@@ -278,6 +291,7 @@ int32_t getPIDResultX10Watts(TemperatureType_t set_point, TemperatureType_t curr
                            2,                                                                        // gain
                            rate,                                                                     // PID cycle frequency
                            getX10WattageLimits());
+#endif
 #endif
 }
 
@@ -339,6 +353,13 @@ void detectThermalRunaway(const TemperatureType_t currentTipTempInC, const uint3
 
 int32_t getX10WattageLimits() {
   int32_t limit = availableW10(0);
+#ifdef MODEL_PTS200
+  const auto    supplyMv   = PTS200::activeSupplyMillivolts();
+  const int32_t boardLimit = supplyMv ? PTS200::nominalPDLimitX10(supplyMv) : 0;
+  if (limit > boardLimit) {
+    limit = boardLimit;
+  }
+#endif
 
   if (getSettingValue(SettingsOptions::PowerLimit) && limit > (getSettingValue(SettingsOptions::PowerLimit) * 10)) {
     limit = getSettingValue(SettingsOptions::PowerLimit) * 10;

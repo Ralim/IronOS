@@ -489,3 +489,11 @@ Status LED mode: off, 1 = status, 2 = tip temperature, 3 = heater power.
 On device help text:
 
 Off, 1=status, 2=temperature, 3=power
+
+### Setting: Heat log
+
+Toggle storing heating measurements in flash.
+
+On device help text:
+
+Logs several values in flash for later read out.

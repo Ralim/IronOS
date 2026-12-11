@@ -1,0 +1,8 @@
+# Name, Type, SubType, Offset, Size, Flags
+# Keep the factory slot and settings at their original offsets.
+otadata, data, ota,      0xE000,   0x2000,
+factory, app,  factory,  0x10000,  0x160000,
+heatlog, data, nvs,      0x170000, 0x20000,
+ironcfg, data, nvs,      0x190000, 0x6000,
+ota_0,   app,  ota_0,   0x1A0000, 0x130000,
+ota_1,   app,  ota_1,   0x2D0000, 0x130000,

@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Faollashtirish BLE"
     },
+    "HeatLogging": {
+      "displayText": "Qizish jurnali",
+      "description": "Turli qiymatlarni keyin o‘qish uchun flesh xotiraga yozadi."
+    },
     "PowerLimit": {
       "displayText": "Quvvat\nchegarasi",
       "description": "Temir foydalanishi mumkin bo'lgan o'rtacha maksimal quvvat (W=watt)"

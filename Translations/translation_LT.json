@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Enables BLE"
     },
+    "HeatLogging": {
+      "displayText": "Kaitinimo žurnalas",
+      "description": "Įrašo įvairias vertes į atmintį, kad vėliau jas būtų galima nuskaityti."
+    },
     "PowerLimit": {
       "displayText": "Galios\nriba",
       "description": "Didžiausia galia, kurią gali naudoti lituoklis (Vatai)"

@@ -10,6 +10,9 @@
 #include "Translation.h"
 #include "cmsis_os.h"
 #include "configuration.h"
+#ifdef OLED_BSP_DRIVER
+#include "OLED_BSP.hpp"
+#endif
 #include <OLED.hpp>
 #include <algorithm>
 #include <stdint.h>
@@ -34,6 +37,7 @@ uint32_t OLED::displayChecksum;
  * All commands are prefixed with 0x80
  * Data packets are prefixed with 0x40
  */
+#ifndef OLED_BSP_DRIVER
 // Panel timings, overridable per board
 #ifndef OLED_CHARGE_PUMP
 #define OLED_CHARGE_PUMP 0x14
@@ -114,6 +118,7 @@ const uint8_t REFRESH_COMMANDS[17] = {
     // Start of data
     0x40,
 };
+#endif /* OLED_BSP_DRIVER */
 
 /*
  * Animation timing function that follows a bezier curve.
@@ -121,7 +126,7 @@ const uint8_t REFRESH_COMMANDS[17] = {
  * Returns a new percentage value with ease in and ease out.
  * Original floating point formula: t * t * (3.0f - 2.0f * t);
  */
-static uint16_t easeInOutTiming(uint16_t t) { return t * t * (300 - 2 * t) / 10000; }
+[[maybe_unused]] static uint16_t easeInOutTiming(uint16_t t) { return t * t * (300 - 2 * t) / 10000; }
 
 /*
  * Returns the value between a and b, using a percentage value t.
@@ -129,7 +134,7 @@ static uint16_t easeInOutTiming(uint16_t t) { return t * t * (300 - 2 * t) / 100
  * @param b The value associated with 100%
  * @param t The percentage [0..<100]
  */
-static uint16_t lerp(uint16_t a, uint16_t b, uint16_t t) { return a + t * (b - a) / 100; }
+[[maybe_unused]] static uint16_t lerp(uint16_t a, uint16_t b, uint16_t t) { return a + t * (b - a) / 100; }
 
 #ifdef OLED_DISPLAY_OFFSET_QUIRK
 static uint8_t oledDetectedSegmentRemap  = 0xA0;
@@ -137,7 +142,20 @@ static uint8_t oledDetectedDisplayOffset = 0x00;
 static bool    rotationInitialized       = false;
 #endif /* OLED_DISPLAY_OFFSET_QUIRK */
 
-#if defined(OLED_I2C_PER_BYTE_TRANSFERS)
+#if defined(OLED_BSP_DRIVER)
+void OLED::refresh() {
+  if (checkDisplayBufferChecksum()) {
+    OLEDBSP::write(screenBuffer + FRAMEBUFFER_START, inLeftHandedMode);
+  }
+}
+
+void OLED::setDisplayState(DisplayState state) {
+  if (state != displayState) {
+    displayState = state;
+    OLEDBSP::setEnabled(state == ON);
+  }
+}
+#elif defined(OLED_I2C_PER_BYTE_TRANSFERS)
 // This panel does not tolerate the bulk 0x80-continuation transmission used by
 // everything else on this bus (REFRESH_COMMANDS / I2C_CLASS::Transmit): it only
 // ever refreshes the top-left portion of the panel and the display offset never takes.
@@ -210,7 +228,7 @@ void OLED::initialize() {
 
   setFramebuffer(screenBuffer);
   displayOffset = 0;
-#if !defined(OLED_I2C_PER_BYTE_TRANSFERS)
+#if !defined(OLED_I2C_PER_BYTE_TRANSFERS) && !defined(OLED_BSP_DRIVER)
   memcpy(&screenBuffer[0], &REFRESH_COMMANDS[0], sizeof(REFRESH_COMMANDS));
   memcpy(&secondFrameBuffer[0], &REFRESH_COMMANDS[0], sizeof(REFRESH_COMMANDS));
 #endif /* OLED_I2C_PER_BYTE_TRANSFERS */
@@ -218,7 +236,11 @@ void OLED::initialize() {
   // Set the display to be ON once the settings block is sent and send the
   // initialisation data to the OLED.
 
-#if defined(OLED_I2C_PER_BYTE_TRANSFERS)
+#if defined(OLED_BSP_DRIVER)
+  if (!OLEDBSP::initialize()) {
+    return;
+  }
+#elif defined(OLED_I2C_PER_BYTE_TRANSFERS)
   // Sent as individual command-byte writes; see i2c_send_command_byte above.
   for (uint8_t i = 0; i < sizeof(OLED_Setup_Array) / sizeof(OLED_Setup_Array[0]); i++) {
     i2c_send_command_byte(OLED_Setup_Array[i].val);
@@ -366,6 +388,12 @@ void OLED::drawScrollIndicator(uint8_t y, uint8_t height) {
  * is intended to be used before calling `OLED::transitionScrollDown()`.
  */
 void OLED::maskScrollIndicatorOnOLED() {
+#ifdef OLED_BSP_DRIVER
+  for (int page = 0; page < OLED_HEIGHT / 8; page++) {
+    screenBuffer[FRAMEBUFFER_START + page * OLED_WIDTH + OLED_WIDTH - 1] = 0;
+  }
+  refresh();
+#else
   // The right-most column depends on the screen rotation, so just take
   // it from the screen buffer which is updated by `OLED::setRotation`.
   uint8_t rightmostColumn = screenBuffer[7];
@@ -396,6 +424,7 @@ void OLED::maskScrollIndicatorOnOLED() {
   };
   I2C_CLASS::Transmit(DEVICEADDR_OLED, maskCommands, sizeof(maskCommands));
 #endif /* OLED_I2C_PER_BYTE_TRANSFERS */
+#endif /* OLED_BSP_DRIVER */
 }
 
 #ifdef OLED_TRANSITIONS_INSTANT
@@ -642,6 +671,12 @@ void OLED::setRotation(bool leftHanded) {
 #ifdef OLED_FLIP
   leftHanded = !leftHanded;
 #endif /* OLED_FLIP */
+#if defined(OLED_BSP_DRIVER)
+  if (inLeftHandedMode != leftHanded) {
+    inLeftHandedMode = leftHanded;
+    OLEDBSP::write(screenBuffer + FRAMEBUFFER_START, inLeftHandedMode);
+  }
+#else
 #ifdef OLED_DISPLAY_OFFSET_QUIRK
   if (rotationInitialized && inLeftHandedMode == leftHanded) {
     return;
@@ -722,9 +757,13 @@ void OLED::setRotation(bool leftHanded) {
 #endif /* OLED_I2C_PER_BYTE_TRANSFERS */
   osDelay(TICKS_10MS);
   checkDisplayBufferChecksum();
+#endif /* OLED_BSP_DRIVER */
 }
 
 void OLED::setBrightness(uint8_t contrast) {
+#ifdef OLED_BSP_DRIVER
+  OLEDBSP::setBrightness(contrast);
+#else
   if (OLED_Setup_Array[15].val != contrast) {
     OLED_Setup_Array[15].val = contrast;
 #ifdef OLED_I2C_PER_BYTE_TRANSFERS
@@ -734,9 +773,15 @@ void OLED::setBrightness(uint8_t contrast) {
     I2C_CLASS::writeRegistersBulk(DEVICEADDR_OLED, &OLED_Setup_Array[14], 2);
 #endif /* OLED_I2C_PER_BYTE_TRANSFERS */
   }
+#endif /* OLED_BSP_DRIVER */
 }
 
 void OLED::setInverseDisplay(bool inverse) {
+#ifdef OLED_BSP_DRIVER
+  if (OLEDBSP::setInverse(inverse)) {
+    OLEDBSP::write(screenBuffer + FRAMEBUFFER_START, inLeftHandedMode);
+  }
+#else
   uint8_t normalInverseCmd = inverse ? 0xA7 : 0xA6;
   if (OLED_Setup_Array[21].val != normalInverseCmd) {
     OLED_Setup_Array[21].val = normalInverseCmd;
@@ -746,6 +791,7 @@ void OLED::setInverseDisplay(bool inverse) {
     I2C_CLASS::I2C_RegisterWrite(DEVICEADDR_OLED, 0x80, normalInverseCmd);
 #endif /* OLED_I2C_PER_BYTE_TRANSFERS */
   }
+#endif /* OLED_BSP_DRIVER */
 }
 
 // A translated glyph is encoded as either one byte or a two-byte index.

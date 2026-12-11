@@ -21,6 +21,7 @@ def test_parser():
         "S60",
         "S60P",
         "MHP30",
+        "PTS200",
     ]
 
     success_count = 0

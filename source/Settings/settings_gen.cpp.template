@@ -20,15 +20,30 @@ bool sanitiseSettings();
  * Used to constrain the QC 3.0 Voltage selection to suit hardware.
  * We allow a little overvoltage for users who want to push it
  */
+#ifndef QC_VOLTAGE_MAX
 #ifdef POW_QC_20V
 #define QC_VOLTAGE_MAX 220
 #else
 #define QC_VOLTAGE_MAX 140
 #endif /* POW_QC_20V */
+#endif /* QC_VOLTAGE_MAX */
+#ifndef QC_VOLTAGE_MIN
+#define QC_VOLTAGE_MIN 90
+#endif
+#ifndef QC_VOLTAGE_DEFAULT
+#define QC_VOLTAGE_DEFAULT 90
+#endif
+#ifndef USB_PD_MODE_MAX
+#define USB_PD_MODE_MAX 2
+#endif
 #ifndef UI_DEFAULT_LANGUAGE
 #define UI_DEFAULT_LANGUAGE 41431 // EN
 #endif
 
+
+#ifndef MAX_BOOST_SETTING
+#define MAX_BOOST_SETTING MAX_TEMP_F
+#endif
 
 const SettingConstants settingsConstants[(int)SettingsOptions::SettingsOptionsLength] = {
     //{                   min,                               max,         increment,                      default}

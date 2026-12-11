@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Luba BLE"
     },
+    "HeatLogging": {
+      "displayText": "Küttelogi",
+      "description": "Salvestab eri väärtused välkmällu hilisemaks lugemiseks."
+    },
     "PowerLimit": {
       "displayText": "Võimsus-\npiirang",
       "description": "Suurim lubatud võimsus mida kolb võib kasutada (W=vatti)"

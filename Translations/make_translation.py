@@ -159,7 +159,11 @@ def get_constants() -> List[Tuple[str, str]]:
         ("LargeSymbolSleep", "Zzz "),
         ("SmallSymbolSocketT12", "T12"),
         ("SmallSymbolSocketTS", "TS"),
-    ]
+    ] + (
+        [("SmallSymbolPDMaximum", " (max "), ("SmallSymbolCloseParen", ")")]
+        if "MODEL_PTS200" in BUILD_MACROS
+        else []
+    )
 
 
 def get_debug_menu(macros: frozenset = frozenset()) -> List[str]:

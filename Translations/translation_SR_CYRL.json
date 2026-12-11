@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Enables BLE"
     },
+    "HeatLogging": {
+      "displayText": "Запис грејања",
+      "description": "Чува разне вредности у флеш меморији за касније читање."
+    },
     "PowerLimit": {
       "displayText": "Power\nlimit",
       "description": "Average maximum power the iron can use (W=watt)"

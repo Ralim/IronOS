@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Habilitar BLE"
     },
+    "HeatLogging": {
+      "displayText": "Registro térmico",
+      "description": "Guarda varios valores en la memoria flash para leerlos más tarde."
+    },
     "PowerLimit": {
       "displayText": "Potencia\nlímite",
       "description": "Elige el límite de potencia máxima del soldador (en vatios)"

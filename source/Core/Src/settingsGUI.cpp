@@ -16,6 +16,10 @@
 #include "main.hpp"
 #include "power.hpp"
 #include "ui_drawing.hpp"
+#ifdef POW_CH224K
+#include "HeatTrace.hpp"
+#include "Supply.hpp"
+#endif
 
 #ifdef POW_DC
 static void displayInputVRange(void);
@@ -25,6 +29,10 @@ static void displayInputMinVRange(void);
 
 #ifdef POW_QC
 static void displayQCInputV(void);
+#ifdef POW_CH224K
+static void changePTS200QCVoltage(void);
+static void displayPTS200PDVoltage(void);
+#endif
 #endif /* POW_QC */
 
 #if defined(POW_PD) || POW_PD_EXT == 2
@@ -50,6 +58,9 @@ static void displayScrollSpeed(void);
 static void displayReverseButtonTempChangeEnabled(void);
 static void displayReverseButtonSettings(void);
 static void displayPowerLimit(void);
+#ifdef MODEL_PTS200
+static void changePTS200PowerLimit(void);
+#endif
 #ifdef BUZZER_SETTING
 static void displayBuzzerEnabled(void);
 #endif /* BUZZER_SETTING */
@@ -286,7 +297,12 @@ const menuitem powerMenu[] = {
 #endif
 #ifdef POW_QC
   /* Voltage input */
+#ifdef POW_CH224K
+  {0, changePTS200QCVoltage, displayQCInputV, nullptr, SettingsOptions::QCIdealVoltage, SettingsItemIndex::QCMaxVoltage, 7},
+  {0, nullptr, displayPTS200PDVoltage, nullptr, SettingsOptions::USBPDMode, SettingsItemIndex::USBPDMode, 7},
+#else
   {SETTINGS_DESC(SettingsItemIndex::QCMaxVoltage), nullptr, displayQCInputV, nullptr, SettingsOptions::QCIdealVoltage, SettingsItemIndex::QCMaxVoltage, 4},
+#endif
 #endif
 #if defined(POW_PD) || POW_PD_EXT == 2
   /* PD timeout setup */
@@ -457,7 +473,17 @@ const menuitem UIMenu[] = {
   /* ^^^^ end of menu marker. DO NOT REMOVE ^^^^ */
 };
 
+#ifdef MODEL_PTS200
+static void toggleHeatLog() { PTS200::setHeatLogging(!PTS200::heatLoggingEnabled()); }
+
+static void displayHeatLog() { OLED::drawCheckbox(PTS200::heatLoggingEnabled());
+}
+#endif
+
 const menuitem advancedMenu[] = {
+#ifdef MODEL_PTS200
+  {SETTINGS_DESC(SettingsItemIndex::HeatLogging), toggleHeatLog, displayHeatLog, nullptr, SettingsOptions::SettingsOptionsLength, SettingsItemIndex::HeatLogging, 7},
+#endif
   /*
    *  BluetoothLE
    *  Power Limit
@@ -473,7 +499,11 @@ const menuitem advancedMenu[] = {
   {SETTINGS_DESC(SettingsItemIndex::BluetoothLE), setBluetoothLE, displayBluetoothLE, nullptr, SettingsOptions::BluetoothLE, SettingsItemIndex::BluetoothLE, 7},
 #endif /* BLE_ENABLED */
   /* Power limit */
+#ifdef MODEL_PTS200
+  {SETTINGS_DESC(SettingsItemIndex::PowerLimit), changePTS200PowerLimit, displayPowerLimit, nullptr, SettingsOptions::PowerLimit, SettingsItemIndex::PowerLimit, 4},
+#else
   {SETTINGS_DESC(SettingsItemIndex::PowerLimit), nullptr, displayPowerLimit, nullptr, SettingsOptions::PowerLimit, SettingsItemIndex::PowerLimit, 4},
+#endif
   /* Calibrate Cold Junktion Compensation at next boot */
   {SETTINGS_DESC(SettingsItemIndex::CalibrateCJC), setCalibrate, displayCalibrate, nullptr, SettingsOptions::CalibrateCJC, SettingsItemIndex::CalibrateCJC, 7},
   /* Voltage input cal */
@@ -572,10 +602,42 @@ static void displayQCInputV(void) {
   // These are only used in QC modes
   // Allows setting the voltage negotiated for QC
   auto voltage = getSettingValue(SettingsOptions::QCIdealVoltage);
+#ifdef POW_CH224K
+  voltage = PTS200::decodeQCVoltage(voltage);
+  OLED::print(PowerSourceNames[1], VALUE_FONT); // QC
+  if (voltage == 0) {
+    OLED::drawUnavailableIcon();
+    return;
+  }
+  OLED::print(VALUE_SYMBOL(Space), VALUE_FONT);
+#endif
   OLED::printNumber(voltage / 10, 2, VALUE_FONT);
   OLED::print(VALUE_SYMBOL(Dot), VALUE_FONT);
   OLED::printNumber(voltage % 10, 1, VALUE_FONT);
 }
+
+#ifdef POW_CH224K
+static void changePTS200QCVoltage(void) {
+  const auto current = PTS200::decodeQCVoltage(getSettingValue(SettingsOptions::QCIdealVoltage));
+  setSettingValue(SettingsOptions::QCIdealVoltage, PTS200::encodeQCVoltage(PTS200::nextQCVoltage(current)));
+}
+
+static void displayPTS200PDVoltage(void) {
+  const auto  index   = getSettingValue(SettingsOptions::USBPDMode);
+  const auto &profile = PTS200::pdProfiles[index < PTS200::pdProfileCount ? index : 0];
+  OLED::printNumber(profile.millivolts / 1000, profile.millivolts < 10000 ? 1 : 2, VALUE_FONT);
+  OLED::print(VALUE_SYMBOL(Volts), VALUE_FONT);
+  OLED::print(SmallSymbolPDMaximum, VALUE_FONT);
+  const auto limit = PTS200::nominalPDLimitX10(profile.millivolts);
+  OLED::printNumber(limit / 10, 2, VALUE_FONT);
+  if (limit % 10) {
+    OLED::print(VALUE_SYMBOL(Dot), VALUE_FONT);
+    OLED::printNumber(limit % 10, 1, VALUE_FONT);
+  }
+  OLED::print(VALUE_SYMBOL(Watts), VALUE_FONT);
+  OLED::print(SmallSymbolCloseParen, VALUE_FONT);
+}
+#endif
 
 #endif /* POW_QC */
 
@@ -616,6 +678,10 @@ static void displayUSBPDMode(void) {
 #endif /* POW_PD */
 
 static void setBoostTemp(void) {
+#ifdef MODEL_PTS200
+  const auto boost = getSettingValue(SettingsOptions::BoostTemp);
+  setSettingValue(SettingsOptions::BoostTemp, boost >= MAX_BOOST_SETTING ? 0 : (boost / 10 + 1) * 10);
+#else
   uint16_t value = getSettingValue(SettingsOptions::BoostTemp);
   if (getSettingValue(SettingsOptions::TemperatureInF)) {
     if (value == 0) {
@@ -638,11 +704,18 @@ static void setBoostTemp(void) {
     }
   }
   setSettingValue(SettingsOptions::BoostTemp, value);
+#endif
 }
 
 static void displayBoostTemp(void) {
   if (getSettingValue(SettingsOptions::BoostTemp)) {
+#ifdef MODEL_PTS200
+    OLED::print(VALUE_SYMBOL(Plus), VALUE_FONT);
+    const auto boostC = getSettingValue(SettingsOptions::BoostTemp);
+    OLED::printNumber(getSettingValue(SettingsOptions::TemperatureInF) ? boostC * 9 / 5 : boostC, 3, VALUE_FONT);
+#else
     OLED::printNumber(getSettingValue(SettingsOptions::BoostTemp), 3, VALUE_FONT);
+#endif
   } else {
     OLED::drawUnavailableIcon();
   }
@@ -883,7 +956,9 @@ static void setTempF(const enum SettingsOptions option) {
 
 static void setTempF(void) {
   nextSettingValue(SettingsOptions::TemperatureInF);
+#ifndef MODEL_PTS200
   setTempF(SettingsOptions::BoostTemp);
+#endif
   setTempF(SettingsOptions::SolderingTemp);
 #ifndef NO_SLEEP_MODE
   setTempF(SettingsOptions::SleepTemp);
@@ -1036,6 +1111,13 @@ static void displayBluetoothLE(void) {
   }
 }
 #endif /* BLE_ENABLED */
+
+#ifdef MODEL_PTS200
+static void changePTS200PowerLimit(void) {
+  const auto value = getSettingValue(SettingsOptions::PowerLimit);
+  setSettingValue(SettingsOptions::PowerLimit, PTS200::nextPowerLimitWatts(value));
+}
+#endif
 
 static void displayPowerLimit(void) {
   const uint16_t requestedWatts = getSettingValue(SettingsOptions::PowerLimit);

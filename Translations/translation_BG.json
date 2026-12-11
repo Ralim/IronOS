@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Включи BLE"
     },
+    "HeatLogging": {
+      "displayText": "Дневник за нагряване",
+      "description": "Записва различни стойности във флаш паметта за по-късно прочитане."
+    },
     "PowerLimit": {
       "displayText": "Лимит на\nмощност",
       "description": "Максимална мощност на поялника (вати)"

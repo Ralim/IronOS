@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Уключыць BLE"
     },
+    "HeatLogging": {
+      "displayText": "Журнал нагрэву",
+      "description": "Запісвае розныя значэнні ў флэш-памяць для пазнейшага чытання."
+    },
     "PowerLimit": {
       "displayText": "Межы\nмагутн.",
       "description": "Сярэдняя максімальная магутнасць, якую можа выкарыстоўваць паяльнік (у ватах)"

@@ -1,7 +1,7 @@
 #include "power.hpp"
 #include "ui_drawing.hpp"
 #include <OperatingModes.h>
-#ifdef OLED_128x32
+#if defined(OLED_128x32) && !defined(OLED_128x64)
 
 extern uint8_t disconnectedTipF[sizeof(disconnectedTip)];
 

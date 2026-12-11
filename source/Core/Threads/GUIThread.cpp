@@ -27,6 +27,10 @@ extern "C" {
 #include "stdlib.h"
 #include "string.h"
 #include "ui_drawing.hpp"
+#ifdef MODEL_PTS200
+#include "Setup.h"
+#include "Supply.hpp"
+#endif
 #ifdef POW_PD
 #include "USBPD.h"
 #include "pd.h"
@@ -149,6 +153,14 @@ OperatingMode guiHandleDraw(void) {
   return newMode;
 }
 void guiRenderLoop(void) {
+#ifdef MODEL_PTS200
+  if (getSettingValue(SettingsOptions::OrientationMode) == 2) {
+    const Orientation rotation = PTS200::displayOrientation();
+    if (rotation != ORIENTATION_FLAT) {
+      OLED::setRotation(rotation == ORIENTATION_LEFT_HAND);
+    }
+  }
+#endif
   OperatingMode newMode = guiHandleDraw(); // This does the screen drawing
 
   // Post draw we handle any state transitions
@@ -166,6 +178,11 @@ void guiRenderLoop(void) {
       }
     }
     memset(&context.scratch_state, 0, sizeof(context.scratch_state));
+#if defined(MODEL_PTS200)
+    if (currentOperatingMode == OperatingMode::SettingsMenu) {
+      PTS200::applySupplySettings();
+    }
+#endif
     currentOperatingMode = newMode;
   }
 

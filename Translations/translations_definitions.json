@@ -293,7 +293,7 @@
       "id": "USBPDMode",
       "maxLen": 7,
       "maxLen2": 15,
-      "include": ["POW_PD", "POW_PD_EXT"],
+      "include": ["POW_PD", "POW_PD_EXT", "POW_CH224K"],
       "description": "Adjusts how the USB-PD Logic selects the voltage. No Dynamic disables EPR & PPS protocols, Safe mode does not use padding resistance (will select a slightly lower voltage)."
     },
     {
@@ -617,6 +617,13 @@
       "maxLen2": 13,
       "include": ["STATUS_LED_SETTING"],
       "description": "Status LED mode: off, 1 = status, 2 = tip temperature, 3 = heater power."
+    },
+    {
+      "id": "HeatLogging",
+      "maxLen": 20,
+      "maxLen2": 20,
+      "include": ["MODEL_PTS200"],
+      "description": "Toggle storing heating measurements in flash."
     }
   ]
 }

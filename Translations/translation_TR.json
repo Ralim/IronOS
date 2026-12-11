@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Bluetooth LE'yi etkinleştirir"
     },
+    "HeatLogging": {
+      "displayText": "Isıtma kaydı",
+      "description": "Daha sonra okumak için çeşitli değerleri flash belleğe kaydeder."
+    },
     "PowerLimit": {
       "displayText": "Güç\nlimiti",
       "description": "Havyanın kullanacağı en yüksek güç (W=Watts)"

@@ -26,6 +26,19 @@
 #include "stdlib.h"
 #include "task.h"
 
+#ifdef MODEL_PTS200
+#include "OrientationFilter.hpp"
+#include "Setup.h"
+#include <atomic>
+
+namespace {
+std::atomic<Orientation>  lastDisplayOrientation{ORIENTATION_FLAT};
+PTS200::OrientationFilter displayOrientationFilter;
+} // namespace
+
+Orientation PTS200::displayOrientation() { return lastDisplayOrientation.load(); }
+#endif
+
 #define MOVFilter 8
 uint8_t    accelInit        = 0;
 TickType_t lastMovementTime = 0;
@@ -109,8 +122,14 @@ inline void readAccelerometer(int16_t &tx, int16_t &ty, int16_t &tz, Orientation
 #endif
 #ifdef ACCEL_LIS
       if (DetectedAccelerometerVersion == AccelType::LIS || DetectedAccelerometerVersion == AccelType::LIS_CLONE) {
+#ifdef MODEL_PTS200
+    const bool axesValid = LIS2DH12::getAxisReadings(tx, ty, tz);
+    const auto flipped   = displayOrientationFilter.update(axesValid ? ty : 0);
+    rotation             = flipped ? (*flipped ? ORIENTATION_LEFT_HAND : ORIENTATION_RIGHT_HAND) : ORIENTATION_FLAT;
+#else
     LIS2DH12::getAxisReadings(tx, ty, tz);
     rotation = LIS2DH12::getOrientation();
+#endif
   } else
 #endif
 #ifdef ACCEL_BMA
@@ -196,11 +215,18 @@ void startMOVTask(void const *argument __unused) {
     }
 #endif
     readAccelerometer(tx, ty, tz, rotation);
+#ifdef MODEL_PTS200
+    // The GUI thread owns the PTS200 framebuffer and applies rotation between frames.
+    if (rotation != ORIENTATION_FLAT) {
+      lastDisplayOrientation.store(rotation);
+    }
+#else
     if (getSettingValue(SettingsOptions::OrientationMode) == 2) {
       if (rotation != ORIENTATION_FLAT) {
         OLED::setRotation(rotation == ORIENTATION_LEFT_HAND); // link the data through
       }
     }
+#endif
     datax[currentPointer] = (int32_t)tx;
     datay[currentPointer] = (int32_t)ty;
     dataz[currentPointer] = (int32_t)tz;
