@@ -1408,7 +1408,7 @@ def get_translation_strings_and_indices_text(
         encode_string_and_add(
             lang_data["description"],
             "menuOptions" + record["id"] + "description",
-            force_large_text=not DESCRIPTIONS_USE_SMALL_FONT,
+            force_large_text=not (use_small or WRAP_SMALL_DESCRIPTIONS),
             force_small_text=use_small,
             wrap_small_text=use_small and WRAP_SMALL_DESCRIPTIONS,
         )
@@ -1433,7 +1433,7 @@ def get_translation_strings_and_indices_text(
         encode_string_and_add(
             lang_data["description"],
             "menuGroups" + record["id"] + "description",
-            force_large_text=not DESCRIPTIONS_USE_SMALL_FONT,
+            force_large_text=not (use_small or WRAP_SMALL_DESCRIPTIONS),
             force_small_text=use_small,
             wrap_small_text=use_small and WRAP_SMALL_DESCRIPTIONS,
         )
