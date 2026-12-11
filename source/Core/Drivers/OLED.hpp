@@ -113,7 +113,7 @@ public:
   static void print(const char *string, FontStyle fontStyle, uint8_t length = 255, const uint8_t soft_x_limit = 0);
   static void printWholeScreen(const char *string, uint8_t y = 0);
 #ifdef OLED_128x64
-  static void printCompactMenuLabel(const char *string, uint8_t x, uint8_t y);
+  static void printCompactMenuLabel(const char *string, int16_t x, uint8_t y, bool wrap = true);
 #endif
   // Print *F or *C - in font style of Small, Large (by default) or Extra based on input arg
   static void printSymbolDeg(FontStyle fontStyle = FontStyle::LARGE);

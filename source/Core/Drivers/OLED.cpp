@@ -778,7 +778,7 @@ void OLED::print(const char *const str, FontStyle fontStyle, uint8_t len, const 
 }
 
 #ifdef OLED_128x64
-void OLED::printCompactMenuLabel(const char *string, uint8_t x, uint8_t y) {
+void OLED::printCompactMenuLabel(const char *string, int16_t x, uint8_t y, bool wrap) {
   constexpr int previewHeight = 16;
   const auto *text = reinterpret_cast<const uint8_t *>(string);
   const bool useLargeGlyphs = *text == 1;
@@ -792,7 +792,7 @@ void OLED::printCompactMenuLabel(const char *string, uint8_t x, uint8_t y) {
       return;
     }
     if (index == 1 || cursor_x + width > OLED_WIDTH - 2) {
-      if (cursor_y + 2 * height > y + previewHeight) {
+      if (!wrap || cursor_y + 2 * height > y + previewHeight) {
         return;
       }
       setCursor(x, cursor_y + height);

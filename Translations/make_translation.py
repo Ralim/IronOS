@@ -245,6 +245,12 @@ def small_font_chars() -> frozenset:
     return frozenset(chars)
 
 
+def option_label_uses_small_font(msg: str) -> bool:
+    if "OLED_128x64" in BUILD_MACROS and "\n" not in msg:
+        return set(msg) <= small_font_chars()
+    return test_is_small_font(msg)
+
+
 def description_uses_small_font(msg: str) -> bool:
     """Whether a menu description should be encoded/ranked in the small font.
 
@@ -310,7 +316,7 @@ def get_letter_counts(defs: dict, lang: dict, build_version: str) -> Dict:
     for mod in defs["menuOptions"]:
         eid = mod["id"]
         msg = obj[eid]["displayText"]
-        if test_is_small_font(msg):
+        if option_label_uses_small_font(msg):
             small_font_messages.append(msg)
         else:
             big_font_messages.append(msg)
@@ -1421,7 +1427,9 @@ def get_translation_strings_and_indices_text(
             force_small_text=use_small,
         )
         encode_string_and_add(
-            lang_data["displayText"], "menuOptions" + record["id"] + "displayText"
+            lang_data["displayText"],
+            "menuOptions" + record["id"] + "displayText",
+            force_small_text=option_label_uses_small_font(lang_data["displayText"]),
         )
     for index, record in enumerate(defs["menuValues"]):
         lang_data = lang["menuValues"][record["id"]]

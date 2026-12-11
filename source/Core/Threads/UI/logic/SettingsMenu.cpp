@@ -1,6 +1,10 @@
 #include "OperatingModes.h"
 #include "ScrollMessage.hpp"
 
+#ifdef OLED_128x64
+void drawScrollingMenuLine(const char *message, TickType_t elapsed, uint8_t y);
+#endif
+
 #define HELP_TEXT_TIMEOUT_TICKS (TICKS_SECOND * 3)
 /*
  * The settings menu is the most complex bit of GUI code we have
@@ -21,7 +25,13 @@
 static void printShortDescription(SettingsItemIndex settingsItemIndex, uint16_t cursorCharPosition) {
   // print short description (default single line, explicit double line)
   uint8_t shortDescIndex = static_cast<uint8_t>(settingsItemIndex);
+#ifdef OLED_128x64
+  (void)cursorCharPosition;
+  const auto elapsed = xTaskGetTickCount() - lastButtonTime;
+  drawScrollingMenuLine(translatedString(Tr->SettingsShortNames[shortDescIndex]), elapsed, 0);
+#else
   OLED::printWholeScreen(translatedString(Tr->SettingsShortNames[shortDescIndex]));
+#endif
 
   // prepare cursor for value (make room for the scroll indicator)
 #ifdef OLED_128x64
@@ -38,6 +48,18 @@ static void printShortDescription(SettingsItemIndex settingsItemIndex, uint16_t 
 // Render a menu, based on the position given
 // This will either draw the menu item, or the help text depending on how long its been since button press
 void render_menu(const menuitem *item, guiContext *cxt) {
+#ifdef OLED_128x64
+  (void)cxt;
+  if (item->shortDescriptionSize > 0) {
+    printShortDescription(item->shortDescriptionIndex, item->shortDescriptionSize);
+  }
+  item->draw();
+  if (item->description) {
+    const auto elapsed = xTaskGetTickCount() - lastButtonTime;
+    drawScrollingMenuLine(translatedString(Tr->SettingsDescriptions[item->description - 1]),
+                          elapsed > HELP_TEXT_TIMEOUT_TICKS ? elapsed - HELP_TEXT_TIMEOUT_TICKS : 0, 16);
+  }
+#else
   // If recent interaction or not help text draw the entry
   if ((xTaskGetTickCount() - lastButtonTime < HELP_TEXT_TIMEOUT_TICKS) || item->description == 0) {
 
@@ -53,6 +75,7 @@ void render_menu(const menuitem *item, guiContext *cxt) {
     const char *description = translatedString(Tr->SettingsDescriptions[item->description - 1]);
     drawScrollingText(description, (xTaskGetTickCount() - lastButtonTime) - HELP_TEXT_TIMEOUT_TICKS);
   }
+#endif
 }
 
 uint16_t getMenuLength(const menuitem *menu, const uint16_t stop) {

@@ -6,7 +6,7 @@ The below breaks down the menu's and what each setting means.
     
 ## Menu Categories
 
-On 128×64 displays, the category menu shows the selected category in the centre and the neighbouring visible categories in smaller text above and below. The previews follow the menu order and do not wrap at the ends. Settings inside a category continue to show the setting name and its value.
+On 128×64 displays, the category menu shows the selected category in the centre and the neighbouring visible categories in smaller text above and below. The previews follow the menu order and do not wrap at the ends. Inside a category, the setting name, help text and current value each have their own row. After a short pause, long help text scrolls while the name and value remain visible.
 
 In the menu there are a few main categories that are used to keep the list manageable.
 
