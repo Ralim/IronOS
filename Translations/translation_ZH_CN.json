@@ -319,6 +319,10 @@
       "displayText": "蓝牙",
       "description": "启用蓝牙支持"
     },
+    "HeatLogging": {
+      "displayText": "加热日志",
+      "description": "将多项数值记录到闪存，供之后读取。"
+    },
     "PowerLimit": {
       "displayText": "功率限制",
       "description": "限制烙铁可用的最大功率 <W=瓦特>"

@@ -6,6 +6,8 @@ The below breaks down the menu's and what each setting means.
     
 ## Menu Categories
 
+On 128×64 displays, the category menu shows the selected category in the centre and the neighbouring visible categories in smaller text above and below. The previews follow the menu order and do not wrap at the ends. Inside a category, the setting name, help text and current value each have their own row. After a short pause, long help text scrolls while the name and value remain visible.
+
 In the menu there are a few main categories that are used to keep the list manageable.
 
 ### Category: Power settings
@@ -391,7 +393,7 @@ Enables BLE (+=full access | R=read-only)
 
 ### Setting: Power limit
 
-Allows setting a custom wattage for the device to aim to keep the AVERAGE power below. The unit can't control its peak power no matter how you set this. (Except for MHP30 which will regulate nicely to this). If USB-PD is in use, the limit will be set to the lower of this and the supplies advertised wattage.
+Allows setting a custom wattage for the device to aim to keep the AVERAGE power below. The unit can't control its peak power no matter how you set this. (Except for MHP30 which will regulate nicely to this). When available power is lower, the menu shows the selected limit and a second line with the effective maximum. The effective value follows the negotiated power supply, the tip and any hardware or temperature limits. The selected value is kept so it applies again when additional power is available.
 
 On device help text:
 
@@ -487,3 +489,11 @@ Status LED mode: off, 1 = status, 2 = tip temperature, 3 = heater power.
 On device help text:
 
 Off, 1=status, 2=temperature, 3=power
+
+### Setting: Heat log
+
+Toggle storing heating measurements in flash.
+
+On device help text:
+
+Logs several values in flash for later read out.

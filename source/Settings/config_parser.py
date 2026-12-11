@@ -26,6 +26,7 @@ class ConfigParser:
         "S60P": "Sequre",
         "MHP30": "MHP30",
         "HS01": "HS01",
+        "PTS200": "PTS200",
     }
 
     def __init__(self, model: str, base_path: Optional[str] = None):

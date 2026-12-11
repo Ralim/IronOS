@@ -10,13 +10,17 @@
 #include "Translation.h"
 #include "cmsis_os.h"
 #include "configuration.h"
+#ifdef OLED_BSP_DRIVER
+#include "OLED_BSP.hpp"
+#endif
 #include <OLED.hpp>
+#include <algorithm>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
 // rendering to the buffer
-uint8_t *OLED::stripPointers[4]; // Pointers to the strips to allow for buffer having extra content
+uint8_t *OLED::stripPointers[OLED_HEIGHT / 8];
 
 bool OLED::inLeftHandedMode; // Whether the screen is in left or not (used for
 // offsets in GRAM)
@@ -33,6 +37,7 @@ uint32_t OLED::displayChecksum;
  * All commands are prefixed with 0x80
  * Data packets are prefixed with 0x40
  */
+#ifndef OLED_BSP_DRIVER
 // Panel timings, overridable per board
 #ifndef OLED_CHARGE_PUMP
 #define OLED_CHARGE_PUMP 0x14
@@ -113,6 +118,7 @@ const uint8_t REFRESH_COMMANDS[17] = {
     // Start of data
     0x40,
 };
+#endif /* OLED_BSP_DRIVER */
 
 /*
  * Animation timing function that follows a bezier curve.
@@ -120,7 +126,7 @@ const uint8_t REFRESH_COMMANDS[17] = {
  * Returns a new percentage value with ease in and ease out.
  * Original floating point formula: t * t * (3.0f - 2.0f * t);
  */
-static uint16_t easeInOutTiming(uint16_t t) { return t * t * (300 - 2 * t) / 10000; }
+[[maybe_unused]] static uint16_t easeInOutTiming(uint16_t t) { return t * t * (300 - 2 * t) / 10000; }
 
 /*
  * Returns the value between a and b, using a percentage value t.
@@ -128,7 +134,7 @@ static uint16_t easeInOutTiming(uint16_t t) { return t * t * (300 - 2 * t) / 100
  * @param b The value associated with 100%
  * @param t The percentage [0..<100]
  */
-static uint16_t lerp(uint16_t a, uint16_t b, uint16_t t) { return a + t * (b - a) / 100; }
+[[maybe_unused]] static uint16_t lerp(uint16_t a, uint16_t b, uint16_t t) { return a + t * (b - a) / 100; }
 
 #ifdef OLED_DISPLAY_OFFSET_QUIRK
 static uint8_t oledDetectedSegmentRemap  = 0xA0;
@@ -136,7 +142,20 @@ static uint8_t oledDetectedDisplayOffset = 0x00;
 static bool    rotationInitialized       = false;
 #endif /* OLED_DISPLAY_OFFSET_QUIRK */
 
-#ifdef OLED_I2C_PER_BYTE_TRANSFERS
+#if defined(OLED_BSP_DRIVER)
+void OLED::refresh() {
+  if (checkDisplayBufferChecksum()) {
+    OLEDBSP::write(screenBuffer + FRAMEBUFFER_START, inLeftHandedMode);
+  }
+}
+
+void OLED::setDisplayState(DisplayState state) {
+  if (state != displayState) {
+    displayState = state;
+    OLEDBSP::setEnabled(state == ON);
+  }
+}
+#elif defined(OLED_I2C_PER_BYTE_TRANSFERS)
 // This panel does not tolerate the bulk 0x80-continuation transmission used by
 // everything else on this bus (REFRESH_COMMANDS / I2C_CLASS::Transmit): it only
 // ever refreshes the top-left portion of the panel and the display offset never takes.
@@ -207,19 +226,9 @@ void OLED::initialize() {
   OLED_Setup_Array[9].val = oledDetectedSegmentRemap;
 #endif
 
-#ifdef OLED_128x32
-  stripPointers[0] = &screenBuffer[FRAMEBUFFER_START];
-  stripPointers[1] = &screenBuffer[FRAMEBUFFER_START + OLED_WIDTH];
-  stripPointers[2] = &screenBuffer[FRAMEBUFFER_START + 2 * OLED_WIDTH];
-  stripPointers[3] = &screenBuffer[FRAMEBUFFER_START + 3 * OLED_WIDTH];
-
-#else
-  stripPointers[0] = &screenBuffer[FRAMEBUFFER_START];
-  stripPointers[1] = &screenBuffer[FRAMEBUFFER_START + OLED_WIDTH];
-
-#endif /* OLED_128x32 */
+  setFramebuffer(screenBuffer);
   displayOffset = 0;
-#ifndef OLED_I2C_PER_BYTE_TRANSFERS
+#if !defined(OLED_I2C_PER_BYTE_TRANSFERS) && !defined(OLED_BSP_DRIVER)
   memcpy(&screenBuffer[0], &REFRESH_COMMANDS[0], sizeof(REFRESH_COMMANDS));
   memcpy(&secondFrameBuffer[0], &REFRESH_COMMANDS[0], sizeof(REFRESH_COMMANDS));
 #endif /* OLED_I2C_PER_BYTE_TRANSFERS */
@@ -227,7 +236,11 @@ void OLED::initialize() {
   // Set the display to be ON once the settings block is sent and send the
   // initialisation data to the OLED.
 
-#ifdef OLED_I2C_PER_BYTE_TRANSFERS
+#if defined(OLED_BSP_DRIVER)
+  if (!OLEDBSP::initialize()) {
+    return;
+  }
+#elif defined(OLED_I2C_PER_BYTE_TRANSFERS)
   // Sent as individual command-byte writes; see i2c_send_command_byte above.
   for (uint8_t i = 0; i < sizeof(OLED_Setup_Array) / sizeof(OLED_Setup_Array[0]); i++) {
     i2c_send_command_byte(OLED_Setup_Array[i].val);
@@ -244,13 +257,9 @@ void OLED::initialize() {
 }
 
 void OLED::setFramebuffer(uint8_t *buffer) {
-  stripPointers[0] = &buffer[FRAMEBUFFER_START];
-  stripPointers[1] = &buffer[FRAMEBUFFER_START + OLED_WIDTH];
-
-#ifdef OLED_128x32
-  stripPointers[2] = &buffer[FRAMEBUFFER_START + (2 * OLED_WIDTH)];
-  stripPointers[3] = &buffer[FRAMEBUFFER_START + (3 * OLED_WIDTH)];
-#endif /* OLED_128x32 */
+  for (int page = 0; page < OLED_HEIGHT / 8; ++page) {
+    stripPointers[page] = &buffer[FRAMEBUFFER_START + page * OLED_WIDTH];
+  }
 }
 
 /*
@@ -277,7 +286,7 @@ void OLED::drawChar(const uint16_t charCode, const FontStyle fontStyle, const ui
     index       = 0;
     switch (fontStyle) {
     case FontStyle::TINY:
-#ifdef OLED_128x32_DENSE_UI
+#if defined(OLED_128x32_DENSE_UI) || defined(OLED_128x64)
       fontHeight = 8;
       fontWidth  = 6;
       break;
@@ -306,10 +315,16 @@ void OLED::drawChar(const uint16_t charCode, const FontStyle fontStyle, const ui
 #endif
       break;
     }
-    if (charCode == '\x01' && cursor_y == 0) { // 0x01 is used as new line char
-      setCursor(soft_x_limit, fontHeight);
+    if (charCode == '\x01') {
+#ifdef OLED_128x64
+      setCursor(soft_x_limit, cursor_y + fontHeight);
+#else
+      if (cursor_y == 0) {
+        setCursor(soft_x_limit, fontHeight);
+      }
+#endif
       return;
-    } else if (charCode <= 0x01) {
+    } else if (charCode == 0) {
       return;
     }
 
@@ -359,20 +374,12 @@ void OLED::drawChar(const uint16_t charCode, const FontStyle fontStyle, const ui
  * of the indicator in pixels (0..<16).
  */
 void OLED::drawScrollIndicator(uint8_t y, uint8_t height) {
-
-  const uint32_t whole = ((1 << height) - 1) << y; // preload a set of set bits of height
-                                                   // Shift down by the y value
-  const uint8_t strips[4] = {static_cast<uint8_t>(whole & 0xff), static_cast<uint8_t>((whole & 0xff00) >> 8 * 1), static_cast<uint8_t>((whole & 0xff0000) >> 8 * 2),
-                             static_cast<uint8_t>((whole & 0xff000000) >> 8 * 3)};
-  // Draw a one pixel wide bar to the left with a single pixel as
-  // the scroll indicator.
-  fillArea(OLED_WIDTH - 1, 0, 1, 8, strips[0]);
-  fillArea(OLED_WIDTH - 1, 8, 1, 8, strips[1]);
-#if OLED_HEIGHT == 32
-  fillArea(OLED_WIDTH - 1, 16, 1, 8, strips[2]);
-  fillArea(OLED_WIDTH - 1, 24, 1, 8, strips[3]);
-
-#endif
+  for (int page = 0; page < OLED_HEIGHT / 8; ++page) {
+    const int pageY                     = page * 8;
+    const int first                     = std::clamp(int(y) - pageY, 0, 8);
+    const int end                       = std::clamp(int(y) + height - pageY, 0, 8);
+    stripPointers[page][OLED_WIDTH - 1] = (0xFFu << first) & (0xFFu >> (8 - end));
+  }
 }
 
 /**
@@ -381,6 +388,12 @@ void OLED::drawScrollIndicator(uint8_t y, uint8_t height) {
  * is intended to be used before calling `OLED::transitionScrollDown()`.
  */
 void OLED::maskScrollIndicatorOnOLED() {
+#ifdef OLED_BSP_DRIVER
+  for (int page = 0; page < OLED_HEIGHT / 8; page++) {
+    screenBuffer[FRAMEBUFFER_START + page * OLED_WIDTH + OLED_WIDTH - 1] = 0;
+  }
+  refresh();
+#else
   // The right-most column depends on the screen rotation, so just take
   // it from the screen buffer which is updated by `OLED::setRotation`.
   uint8_t rightmostColumn = screenBuffer[7];
@@ -411,6 +424,7 @@ void OLED::maskScrollIndicatorOnOLED() {
   };
   I2C_CLASS::Transmit(DEVICEADDR_OLED, maskCommands, sizeof(maskCommands));
 #endif /* OLED_I2C_PER_BYTE_TRANSFERS */
+#endif /* OLED_BSP_DRIVER */
 }
 
 #ifdef OLED_TRANSITIONS_INSTANT
@@ -657,6 +671,12 @@ void OLED::setRotation(bool leftHanded) {
 #ifdef OLED_FLIP
   leftHanded = !leftHanded;
 #endif /* OLED_FLIP */
+#if defined(OLED_BSP_DRIVER)
+  if (inLeftHandedMode != leftHanded) {
+    inLeftHandedMode = leftHanded;
+    OLEDBSP::write(screenBuffer + FRAMEBUFFER_START, inLeftHandedMode);
+  }
+#else
 #ifdef OLED_DISPLAY_OFFSET_QUIRK
   if (rotationInitialized && inLeftHandedMode == leftHanded) {
     return;
@@ -737,9 +757,13 @@ void OLED::setRotation(bool leftHanded) {
 #endif /* OLED_I2C_PER_BYTE_TRANSFERS */
   osDelay(TICKS_10MS);
   checkDisplayBufferChecksum();
+#endif /* OLED_BSP_DRIVER */
 }
 
 void OLED::setBrightness(uint8_t contrast) {
+#ifdef OLED_BSP_DRIVER
+  OLEDBSP::setBrightness(contrast);
+#else
   if (OLED_Setup_Array[15].val != contrast) {
     OLED_Setup_Array[15].val = contrast;
 #ifdef OLED_I2C_PER_BYTE_TRANSFERS
@@ -749,9 +773,15 @@ void OLED::setBrightness(uint8_t contrast) {
     I2C_CLASS::writeRegistersBulk(DEVICEADDR_OLED, &OLED_Setup_Array[14], 2);
 #endif /* OLED_I2C_PER_BYTE_TRANSFERS */
   }
+#endif /* OLED_BSP_DRIVER */
 }
 
 void OLED::setInverseDisplay(bool inverse) {
+#ifdef OLED_BSP_DRIVER
+  if (OLEDBSP::setInverse(inverse)) {
+    OLEDBSP::write(screenBuffer + FRAMEBUFFER_START, inLeftHandedMode);
+  }
+#else
   uint8_t normalInverseCmd = inverse ? 0xA7 : 0xA6;
   if (OLED_Setup_Array[21].val != normalInverseCmd) {
     OLED_Setup_Array[21].val = normalInverseCmd;
@@ -761,6 +791,20 @@ void OLED::setInverseDisplay(bool inverse) {
     I2C_CLASS::I2C_RegisterWrite(DEVICEADDR_OLED, 0x80, normalInverseCmd);
 #endif /* OLED_I2C_PER_BYTE_TRANSFERS */
   }
+#endif /* OLED_BSP_DRIVER */
+}
+
+// A translated glyph is encoded as either one byte or a two-byte index.
+static uint16_t nextGlyph(const uint8_t *&text) {
+  if (*text <= 0xF0) {
+    return *text++;
+  }
+  if (!text[1]) {
+    return 0;
+  }
+  const uint16_t index = (text[0] - 0xF0) * 0xFF - 15 + text[1];
+  text += 2;
+  return index;
 }
 
 // print a string to the current cursor location, len chars MAX
@@ -770,25 +814,69 @@ void OLED::print(const char *const str, FontStyle fontStyle, uint8_t len, const 
     fontStyle = FontStyle::LARGE;
     next++;
   }
-  while (next[0] && len--) {
-    uint16_t index;
-    if (next[0] <= 0xF0) {
-      index = next[0];
-      next++;
-    } else {
-      if (!next[1]) {
-        return;
-      }
-      index = (next[0] - 0xF0) * 0xFF - 15 + next[1];
-      next += 2;
+  while (*next && len--) {
+    const auto index = nextGlyph(next);
+    if (!index) {
+      return;
     }
     drawChar(index, fontStyle, soft_x_limit);
   }
 }
 
+#ifdef OLED_128x64
+void OLED::printCompactMenuLabel(const char *string, int16_t x, uint8_t y, bool wrap) {
+  constexpr int previewHeight  = 16;
+  const auto   *text           = reinterpret_cast<const uint8_t *>(string);
+  const bool    useLargeGlyphs = *text == 1;
+  text += useLargeGlyphs;
+  const int width  = useLargeGlyphs ? 10 : 6;
+  const int height = useLargeGlyphs ? 16 : 8;
+  setCursor(x, y);
+  while (*text) {
+    const auto index = nextGlyph(text);
+    if (!index) {
+      return;
+    }
+    if (index == 1 || cursor_x + width > OLED_WIDTH - 2) {
+      if (!wrap || cursor_y + 2 * height > y + previewHeight) {
+        return;
+      }
+      setCursor(x, cursor_y + height);
+      if (index == 1) {
+        continue;
+      }
+    }
+    if (!useLargeGlyphs) {
+      drawChar(index, FontStyle::TINY, x);
+      continue;
+    }
+
+    // Large-only labels (notably CJK) need more pixels to stay legible.
+    const auto *source = FontSectionInfo.font12_start_ptr + (index - 2) * 36;
+    uint8_t     pixels[20]{};
+    for (int col = 0; col < width; ++col) {
+      const int      sourceCol = (2 * col + 1) * 12 / (2 * width);
+      const uint32_t column    = source[sourceCol] | uint32_t(source[sourceCol + 12]) << 8 | uint32_t(source[sourceCol + 24]) << 16;
+      // The native CJK glyph is 16 px tall and padded by four rows on either side.
+      uint16_t compact = column >> 4;
+      if (column & 0xF0000F) {
+        compact = 0;
+        for (int row = 0; row < height; ++row) {
+          compact |= ((column >> ((2 * row + 1) * 24 / (2 * height))) & 1) << row;
+        }
+      }
+      pixels[col]         = compact & 0xFF;
+      pixels[col + width] = compact >> 8;
+    }
+    drawArea(cursor_x, cursor_y, width, height, pixels);
+    cursor_x += width;
+  }
+}
+#endif
+
 /**
  * Prints a static string message designed to use the whole screen, starting
- * from the top-left corner.
+ * from the left edge at the given y offset.
  *
  * If the message starts with a newline (`\\x01`), the string starting from
  * after the newline is printed in the large font. Otherwise, the message
@@ -796,8 +884,8 @@ void OLED::print(const char *const str, FontStyle fontStyle, uint8_t len, const 
  *
  * @param string The string message to be printed
  */
-void OLED::printWholeScreen(const char *string) {
-  setCursor(0, 0);
+void OLED::printWholeScreen(const char *string, uint8_t y) {
+  setCursor(0, y);
   if (string[0] == '\x01') {
     // Empty first line means that this uses large font (for CJK).
     OLED::print(string + 1, FontStyle::LARGE);
@@ -903,7 +991,7 @@ void OLED::drawArea(int16_t x, int8_t y, uint8_t width, uint8_t height, const ui
   if (x <= -width) {
     return; // cutoffleft
   }
-  if (x > OLED_WIDTH) {
+  if (x >= OLED_WIDTH) {
     return; // cutoff right
   }
 
@@ -917,13 +1005,12 @@ void OLED::drawArea(int16_t x, int8_t y, uint8_t width, uint8_t height, const ui
   if (x + width > OLED_WIDTH) {
     visibleEnd = OLED_WIDTH - x;
   }
-  uint8_t rowsDrawn = 0;
-  while (height > 0) {
-    for (uint8_t xx = visibleStart; xx < visibleEnd; xx++) {
-      stripPointers[(y / 8) + rowsDrawn][x + xx] = ptr[xx + (rowsDrawn * width)];
+  for (int row = 0; row < height / 8 && y / 8 + row < OLED_HEIGHT / 8; ++row) {
+    const int page = y / 8 + row;
+    if (page < 0) {
+      continue;
     }
-    height -= 8;
-    rowsDrawn++;
+    memcpy(stripPointers[page] + (x + visibleStart), ptr + row * width + visibleStart, visibleEnd - visibleStart);
   }
 }
 
@@ -934,7 +1021,7 @@ void OLED::drawAreaSwapped(int16_t x, int8_t y, uint8_t width, uint8_t height, c
   if (x <= -width) {
     return; // cutoffleft
   }
-  if (x > OLED_WIDTH) {
+  if (x >= OLED_WIDTH) {
     return; // cutoff right
   }
 
@@ -949,14 +1036,15 @@ void OLED::drawAreaSwapped(int16_t x, int8_t y, uint8_t width, uint8_t height, c
     visibleEnd = OLED_WIDTH - x;
   }
 
-  uint8_t rowsDrawn = 0;
-  while (height > 0) {
-    for (uint8_t xx = visibleStart; xx < visibleEnd; xx += 2) {
-      stripPointers[(y / 8) + rowsDrawn][x + xx]     = ptr[xx + 1 + (rowsDrawn * width)];
-      stripPointers[(y / 8) + rowsDrawn][x + xx + 1] = ptr[xx + (rowsDrawn * width)];
+  for (int row = 0; row < height / 8 && y / 8 + row < OLED_HEIGHT / 8; ++row) {
+    const int page = y / 8 + row;
+    if (page < 0) {
+      continue;
     }
-    height -= 8;
-    rowsDrawn++;
+    for (uint8_t xx = visibleStart; xx < visibleEnd; xx++) {
+      const int swapped           = xx ^ 1;
+      stripPointers[page][x + xx] = ptr[(swapped < width ? swapped : xx) + row * width];
+    }
   }
 }
 
@@ -965,7 +1053,7 @@ void OLED::fillArea(int16_t x, int8_t y, uint8_t wide, uint8_t height, const uin
   if (x <= -wide) {
     return; // cutoffleft
   }
-  if (x > OLED_WIDTH) {
+  if (x >= OLED_WIDTH) {
     return; // cutoff right
   }
 
@@ -980,13 +1068,12 @@ void OLED::fillArea(int16_t x, int8_t y, uint8_t wide, uint8_t height, const uin
     visibleEnd = OLED_WIDTH - x;
   }
 
-  uint8_t rowsDrawn = 0;
-  while (height > 0) {
-    for (uint8_t xx = visibleStart; xx < visibleEnd; xx++) {
-      stripPointers[(y / 8) + rowsDrawn][x + xx] = value;
+  for (int row = 0; row < height / 8 && y / 8 + row < OLED_HEIGHT / 8; ++row) {
+    const int page = y / 8 + row;
+    if (page < 0) {
+      continue;
     }
-    height -= 8;
-    rowsDrawn++;
+    memset(stripPointers[page] + (x + visibleStart), value, visibleEnd - visibleStart);
   }
 }
 

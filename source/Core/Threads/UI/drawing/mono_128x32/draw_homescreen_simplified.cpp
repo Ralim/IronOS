@@ -1,5 +1,5 @@
 #include "ui_drawing.hpp"
-#ifdef OLED_128x32
+#if defined(OLED_128x32) && !defined(OLED_128x64)
 #ifdef OLED_128x32_DENSE_UI // dense layout + compact font, only on models with the flash for it (see Sequre configuration.h)
 
 extern uint8_t buttonAF[sizeof(buttonA)];

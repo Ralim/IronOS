@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Enables BLE"
     },
+    "HeatLogging": {
+      "displayText": "Fűtési napló",
+      "description": "Különféle értékeket ment a flashmemóriába későbbi kiolvasásra."
+    },
     "PowerLimit": {
       "displayText": "Teljesítmény\nmaximum",
       "description": "Maximális felvett teljesitmény beállitása"

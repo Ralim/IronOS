@@ -319,6 +319,10 @@
       "displayText": "Bluetooth",
       "description": "Enables BLE"
     },
+    "HeatLogging": {
+      "displayText": "加熱ログ",
+      "description": "各種の値をフラッシュメモリに記録し、後から読み出せます。"
+    },
     "PowerLimit": {
       "displayText": "電力制限",
       "description": "最大電力を制限する <W=ワット>"

@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Enables BLE"
     },
+    "HeatLogging": {
+      "displayText": "Nhat ky gia nhiet",
+      "description": "Luu cac gia tri vao bo nho flash de doc lai sau."
+    },
     "PowerLimit": {
       "displayText": "Công suat\ngioi han",
       "description": "Công suat toi đa mà tay hàn có the su dung (W=watt)"

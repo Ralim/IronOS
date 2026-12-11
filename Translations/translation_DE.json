@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Aktiviert Bluetooth LE"
     },
+    "HeatLogging": {
+      "displayText": "Heiz-Log",
+      "description": "Protokolliert verschiedene Werte im Flash zum späteren Auslesen."
+    },
     "PowerLimit": {
       "displayText": "Leistungs-\nmaximum",
       "description": "Durchschnittliche maximal zulässige Leistungsaufnahme des Lötkolbens (W=Watt)"

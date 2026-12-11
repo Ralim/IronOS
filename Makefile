@@ -68,6 +68,11 @@ MODELS_MULTILANG=Pinecil_multi-lang  Pinecilv2_multi-lang # dir names
 ZIP=zip -q -j -r
 
 
+# ESP-IDF workflow for the experimental PTS200 port.
+IDF_PY?=idf.py
+PTS200_DIR=$(CURDIR)/source/PTS200
+
+
 ### targets
 
 # default target to show help
@@ -96,6 +101,7 @@ list:
 	@echo "  * docker-clean-image - delete docker image for IronOS EXCEPT its build cache objects"
 	@echo "  * docs               - generate \"site\"/ directory with documentation in a form of static html files using ReadTheDocs framework and $(MKDOCS_YML) local config file"
 	@echo "  * docs-deploy        - generate & deploy docs online to gh-pages branch of current github repo"
+	@echo "  * pts200           - build the PTS200 firmware (ESP-IDF)"
 	@echo "  * tests              - run set of checks, linters & tests (equivalent of github CI IronOS project settings for push trigger)"
 	@echo "  * clean-build        - delete generated files & dirs produced during builds EXCEPT docker image & its build cache"
 	@echo "  * clean-full         - delete generated files & dirs produced during builds INCLUDING docker image & its build cache"
@@ -115,6 +121,11 @@ list:
 	@echo
 	@echo " $$ make firmware-EN model=TS100"
 	@echo
+
+# Give ESP-IDF/Ninja its own job pool rather than inheriting Make's jobserver.
+.PHONY: pts200
+pts200:
+	cd "$(PTS200_DIR)" && MAKEFLAGS= $(IDF_PY) -B build -D SDKCONFIG=build/sdkconfig build
 
 # detect availability of docker
 docker-check:
