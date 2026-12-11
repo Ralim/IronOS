@@ -954,7 +954,7 @@ void OLED::drawAreaSwapped(int16_t x, int8_t y, uint8_t width, uint8_t height, c
       continue;
     }
     for (uint8_t xx = visibleStart; xx < visibleEnd; xx++) {
-      const int swapped = xx ^ 1;
+      const int swapped           = xx ^ 1;
       stripPointers[page][x + xx] = ptr[(swapped < width ? swapped : xx) + row * width];
     }
   }

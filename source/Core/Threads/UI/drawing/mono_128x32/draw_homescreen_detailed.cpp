@@ -6,10 +6,10 @@
 extern uint8_t disconnectedTipF[sizeof(disconnectedTip)];
 
 static void drawDisconnectedTipAndVoltage() {
-  constexpr int16_t iconWidth = 56;
+  constexpr int16_t iconWidth    = 56;
   constexpr int16_t readoutWidth = 4 * 12 + 8; // Large NN.N and small V.
-  constexpr int16_t margin = (OLED_WIDTH - iconWidth - readoutWidth) / 2;
-  const bool rotated = OLED::getRotation();
+  constexpr int16_t margin       = (OLED_WIDTH - iconWidth - readoutWidth) / 2;
+  const bool        rotated      = OLED::getRotation();
   OLED::drawArea(rotated ? OLED_WIDTH - iconWidth : 0, 0, iconWidth, 32, rotated ? disconnectedTipF : disconnectedTip);
   OLED::setCursor(rotated ? margin : iconWidth + margin, 4);
   const uint32_t voltageX10 = getInputVoltageX10(getSettingValue(SettingsOptions::VoltageDiv), 0);
@@ -94,7 +94,7 @@ void ui_draw_homescreen_detailed(TemperatureType_t tipTemp) {
 
 extern uint8_t buttonAF[sizeof(buttonA)];
 extern uint8_t buttonBF[sizeof(buttonB)];
-void ui_draw_homescreen_detailed(TemperatureType_t tipTemp) {
+void           ui_draw_homescreen_detailed(TemperatureType_t tipTemp) {
   if (isTipDisconnected()) {
     drawDisconnectedTipAndVoltage();
   } else {

@@ -223,11 +223,11 @@ template <class T = TemperatureType_t> struct Integrator {
 #endif
 int32_t getPIDResultX10Watts(TemperatureType_t set_point, TemperatureType_t current_reading) {
   static TickType_t lastCall = 0;
-  const TickType_t now = xTaskGetTickCount();
-  const TickType_t elapsed = now - lastCall;
+  const TickType_t  now      = xTaskGetTickCount();
+  const TickType_t  elapsed  = now - lastCall;
   // Start with the nominal interval after idle. Both controllers divide by time or frequency.
   const TickType_t interval = elapsed == 0 || elapsed > TICKS_SECOND ? TICKS_SECOND / PID_TIM_HZ : elapsed;
-  lastCall = now;
+  lastCall                  = now;
 
 #ifdef TIP_CONTROL_PID
   static PID<TemperatureType_t, TIP_PID_KP, TIP_PID_KI, TIP_PID_KD, TIP_PID_INTEGRAL_LIMIT_SCALE> pid = {0, 0};
@@ -238,7 +238,7 @@ int32_t getPIDResultX10Watts(TemperatureType_t set_point, TemperatureType_t curr
 
 #else
   static Integrator<TemperatureType_t> powerStore = {0};
-  const TickType_t rate = TICKS_SECOND / interval;
+  const TickType_t                     rate       = TICKS_SECOND / interval;
 #endif
   // Sandman note:
   // PID Challenge - we have a small thermal mass that we to want heat up as fast as possible but we don't
