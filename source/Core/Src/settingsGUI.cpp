@@ -1040,7 +1040,7 @@ static void displayBluetoothLE(void) {
 static void displayPowerLimit(void) {
   const uint16_t requestedWatts = getSettingValue(SettingsOptions::PowerLimit);
   const int32_t availableX10 = getX10WattageLimits();
-  if (availableX10 >= 0 && (!requestedWatts || availableX10 < requestedWatts * 10)) {
+  if (availableX10 > 0 && (!requestedWatts || availableX10 < requestedWatts * 10)) {
     const int16_t x = OLED::getCursorX();
 #ifdef OLED_128x32
     constexpr int lineHeight = 16;
@@ -1061,6 +1061,8 @@ static void displayPowerLimit(void) {
     OLED::print(x + 7 * charWidth < OLED_WIDTH ? SmallSymbolMax : SmallSymbolSlash, FontStyle::SMALL);
     OLED::printNumber(availableX10 / 10, 3, FontStyle::SMALL, true);
     OLED::print(SmallSymbolWatts, FontStyle::SMALL);
+  } else if (!requestedWatts) {
+    OLED::drawUnavailableIcon();
   } else {
     OLED::printNumber(requestedWatts, 3, VALUE_FONT);
     OLED::print(VALUE_SYMBOL(Watts), VALUE_FONT);
