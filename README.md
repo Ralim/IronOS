@@ -19,7 +19,7 @@ Currently **31** languages are supported. When downloading the firmware for your
 
 This project is considered feature complete for use on a daily basis, _so please suggest any feature improvements you would like!_
 
-_This firmware does **NOT** support the USB port while running for changing settings (this is done through the onscreen menu only). Custom logos are edited on a computer and flashed in the same manner as firmware._
+_Use the on-device menu to change settings. The PTS200 also supports [settings access over USB](source/PTS200/USB.md). Custom logos are edited on a computer and flashed in the same manner as firmware._
 
 ## Supported Hardware
 
@@ -28,6 +28,7 @@ _This firmware does **NOT** support the USB port while running for changing sett
 |    Miniware MHP30    | ❌  | ❌  | ✔️  |     ❌      | ❌  |    ✔️     |          ✔️          |                                                              |
 |      Pinecil V1      | ✔️  | ✔️  | ✔️  |     ❌      | ❌  |    ❌     |        ❌ \*         |                                                              |
 |      Pinecil V2      | ✔️  | ✔️  | ✔️  |     ✔️      | ✔️  |    ✔️     |          ✔️          |                                                              |
+|        PTS200        | ❌  | ✔️  | ✔️  |     ❌      | ❌  |    ❌     |          ✔️          | Experimental. 128×64 OLED. SH1107 tested, SSD1306 untested. |
 |    Miniware TS101    | ✔️  | ❌  | ✔️  |     ✔️      | ❌  |    ✔️     |    ✔️ \*\*\*\*\*     |           Full OLED resolution not yet supported.            |
 |      Sequre S60      | ❌  | ❌  | ✔️  |     ❌      | ❌  |    ❌     |          ✔️          |           Full OLED resolution not yet supported.            |
 |     Sequre S60P      | ❌  | ❌  | ✔️  |     ❌      | ❌  |    ❌     |          ✔️          |           Full OLED resolution not yet supported.            |
