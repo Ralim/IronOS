@@ -1,6 +1,10 @@
 #include "OperatingModes.h"
 #include "ScrollMessage.hpp"
 
+#ifdef OLED_128x64
+void drawScrollingMenuLine(const char *message, TickType_t elapsed, uint8_t y);
+#endif
+
 #define HELP_TEXT_TIMEOUT_TICKS (TICKS_SECOND * 3)
 /*
  * The settings menu is the most complex bit of GUI code we have
@@ -21,10 +25,18 @@
 static void printShortDescription(SettingsItemIndex settingsItemIndex, uint16_t cursorCharPosition) {
   // print short description (default single line, explicit double line)
   uint8_t shortDescIndex = static_cast<uint8_t>(settingsItemIndex);
+#ifdef OLED_128x64
+  (void)cursorCharPosition;
+  const auto elapsed = xTaskGetTickCount() - lastButtonTime;
+  drawScrollingMenuLine(translatedString(Tr->SettingsShortNames[shortDescIndex]), elapsed, 0);
+#else
   OLED::printWholeScreen(translatedString(Tr->SettingsShortNames[shortDescIndex]));
+#endif
 
   // prepare cursor for value (make room for the scroll indicator)
-#ifdef OLED_128x32
+#ifdef OLED_128x64
+  OLED::setCursor(0, OLED_HEIGHT / 2);
+#elif defined(OLED_128x32)
   // The per-setting column is tuned for a 96px panel; on the wider 128px panel
   // shift the value right to keep it edge-aligned, and centre the 16px value font.
   OLED::setCursor((cursorCharPosition * FONT_12_WIDTH - 2) + (OLED_WIDTH - 96), 8);
@@ -36,6 +48,17 @@ static void printShortDescription(SettingsItemIndex settingsItemIndex, uint16_t 
 // Render a menu, based on the position given
 // This will either draw the menu item, or the help text depending on how long its been since button press
 void render_menu(const menuitem *item, guiContext *cxt) {
+#ifdef OLED_128x64
+  (void)cxt;
+  if (item->shortDescriptionSize > 0) {
+    printShortDescription(item->shortDescriptionIndex, item->shortDescriptionSize);
+  }
+  item->draw();
+  if (item->description) {
+    const auto elapsed = xTaskGetTickCount() - lastButtonTime;
+    drawScrollingMenuLine(translatedString(Tr->SettingsDescriptions[item->description - 1]), elapsed > HELP_TEXT_TIMEOUT_TICKS ? elapsed - HELP_TEXT_TIMEOUT_TICKS : 0, 16);
+  }
+#else
   // If recent interaction or not help text draw the entry
   if ((xTaskGetTickCount() - lastButtonTime < HELP_TEXT_TIMEOUT_TICKS) || item->description == 0) {
 
@@ -51,6 +74,7 @@ void render_menu(const menuitem *item, guiContext *cxt) {
     const char *description = translatedString(Tr->SettingsDescriptions[item->description - 1]);
     drawScrollingText(description, (xTaskGetTickCount() - lastButtonTime) - HELP_TEXT_TIMEOUT_TICKS);
   }
+#endif
 }
 
 uint16_t getMenuLength(const menuitem *menu, const uint16_t stop) {
@@ -68,6 +92,42 @@ uint16_t getMenuLength(const menuitem *menu, const uint16_t stop) {
   }
   return counter;
 }
+
+#ifdef OLED_128x64
+static const char *rootCategoryTitle(uint16_t index) {
+#if !defined(POW_DC) && !defined(POW_QC) && !defined(POW_PD)
+  ++index;
+#endif
+  const auto &titles   = Tr->SettingsMenuEntries;
+  const auto  language = settings_item_index(SettingsItemIndex::LanguageSwitch);
+  return translatedString(index < sizeof(titles) / sizeof(*titles) ? titles[index] : Tr->SettingsShortNames[language]);
+}
+
+static void drawRootCategories(uint16_t selected) {
+  const char *previous = nullptr;
+  for (uint16_t index = 0; index < selected; ++index) {
+    if (!rootSettingsMenu[index].isVisible || rootSettingsMenu[index].isVisible()) {
+      previous = rootCategoryTitle(index);
+    }
+  }
+  if (previous) {
+    OLED::printCompactMenuLabel(previous, 8, 0);
+  }
+
+  if (rootSettingsMenu[selected].draw == settings_displayLanguageSwitch) {
+    OLED::printWholeScreen(rootCategoryTitle(selected), 16);
+  } else {
+    rootSettingsMenu[selected].draw();
+  }
+
+  for (uint16_t index = selected + 1; rootSettingsMenu[index].draw; ++index) {
+    if (!rootSettingsMenu[index].isVisible || rootSettingsMenu[index].isVisible()) {
+      OLED::printCompactMenuLabel(rootCategoryTitle(index), 8, 48);
+      break;
+    }
+  }
+}
+#endif
 
 OperatingMode moveToNextEntry(guiContext *cxt) {
   uint16_t *mainEntry         = &(cxt->scratch_state.state1);
@@ -141,7 +201,14 @@ OperatingMode gui_SettingsMenu(const ButtonState buttons, guiContext *cxt) {
     currentMenu   = subSettingsMenus[*mainEntry];
     currentScreen = (*subEntry) - 1;
   }
-  render_menu(&(currentMenu[currentScreen]), cxt);
+#ifdef OLED_128x64
+  if (*subEntry == 0) {
+    drawRootCategories(currentScreen);
+  } else
+#endif
+  {
+    render_menu(&currentMenu[currentScreen], cxt);
+  }
 
   // Update the cached menu length if unknown
   if (*currentMenuLength == 0) {

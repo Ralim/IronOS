@@ -154,7 +154,7 @@ settings:
     max: 9
     min: 0
     name: PDMissingWarningCounter
-  - default: 41431 /*EN*/
+  - default: UI_DEFAULT_LANGUAGE
     increment: 0
     max: 0xFFFF
     min: 0

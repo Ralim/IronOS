@@ -39,8 +39,13 @@ extern "C" {
 
 #ifdef OLED_128x32
 
-#define OLED_WIDTH           128
-#define OLED_HEIGHT          32
+#define OLED_WIDTH 128
+#ifdef OLED_128x64
+#define OLED_HEIGHT 64
+#else
+#define OLED_HEIGHT 32
+#endif
+#define OLED_ICON_SIZE       32
 #define OLED_GRAM_START      0x00 // Should be 0x00 when we have full width
 #define OLED_GRAM_END        0x7F // Should be 0x7F when we have full width
 #define OLED_GRAM_START_FLIP 0
@@ -55,6 +60,7 @@ extern "C" {
 
 #define OLED_WIDTH           96
 #define OLED_HEIGHT          16
+#define OLED_ICON_SIZE       16
 #define OLED_GRAM_START      0x20
 #define OLED_GRAM_END        0x7F
 #define OLED_GRAM_START_FLIP 0
@@ -105,7 +111,10 @@ public:
   static int16_t getCursorX() { return cursor_x; }
   // Draw a string to the current location, with selected font; optionally - with MAX length only
   static void print(const char *string, FontStyle fontStyle, uint8_t length = 255, const uint8_t soft_x_limit = 0);
-  static void printWholeScreen(const char *string);
+  static void printWholeScreen(const char *string, uint8_t y = 0);
+#ifdef OLED_128x64
+  static void printCompactMenuLabel(const char *string, int16_t x, uint8_t y, bool wrap = true);
+#endif
   // Print *F or *C - in font style of Small, Large (by default) or Extra based on input arg
   static void printSymbolDeg(FontStyle fontStyle = FontStyle::LARGE);
   // Set the cursor location by pixels
@@ -123,10 +132,12 @@ public:
   static void drawBattery(uint8_t state) { drawSymbol(3 + (state > 10 ? 10 : state)); }
   // Draws a checkbox, vertically centred for the panel (y=0 on 96x16, y=8 on 128x32)
   static void drawCheckbox(bool state) {
+#ifndef OLED_128x64
     setCursor(getCursorX(), (OLED_HEIGHT - 16) / 2);
+#endif
     drawSymbol((state) ? 16 : 17);
   }
-  inline static void drawUnavailableIcon() { drawArea(OLED_WIDTH - OLED_HEIGHT - 2, 0, OLED_HEIGHT, OLED_HEIGHT, UnavailableIcon); }
+  inline static void drawUnavailableIcon() { drawArea(OLED_WIDTH - OLED_ICON_SIZE - 2, OLED_HEIGHT - OLED_ICON_SIZE, OLED_ICON_SIZE, OLED_ICON_SIZE, UnavailableIcon); }
   static void        debugNumber(int32_t val, FontStyle fontStyle);
   static void        drawHex(uint32_t x, FontStyle fontStyle, uint8_t digits);
   static void        drawSymbol(uint8_t symbolID);                                                           // Used for drawing symbols of a predictable width
@@ -156,8 +167,8 @@ private:
   }
   static void         drawChar(uint16_t charCode, FontStyle fontStyle, const uint8_t soft_x_limit); // Draw a character to the current cursor location
   static void         setFramebuffer(uint8_t *buffer);
-  static uint8_t     *stripPointers[4]; // Pointers to the strips to allow for buffer having extra content
-  static bool         inLeftHandedMode; // Whether the screen is in left or not (used for offsets in GRAM)
+  static uint8_t     *stripPointers[OLED_HEIGHT / 8]; // Pointers to the strips to allow for buffer having extra content
+  static bool         inLeftHandedMode;               // Whether the screen is in left or not (used for offsets in GRAM)
   static bool         initDone;
   static DisplayState displayState;
   static int16_t      cursor_x, cursor_y;
