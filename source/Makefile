@@ -208,7 +208,8 @@ flash_size=128k
 bootldr_size=0x0
 
 # Flags
-CPUFLAGS=-march=rv32imaczicsr \
+# Use shared register save/restore routines to fit multilingual images in flash.
+CPUFLAGS=-msave-restore -march=rv32imaczicsr \
          -mabi=ilp32          \
          -mcmodel=medany      \
          -fsigned-char        \
