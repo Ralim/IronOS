@@ -352,22 +352,24 @@ INCLUDES=-I$(APP_INC_DIR)                              \
 ASM_INC=$(INCLUDES)
 
 
-SOURCE:=$(shell find ${THREADS_DIR}            -type f -name '*.c') \
-        $(shell find ${SOURCE_CORE_DIR}        -type f -name '*.c') \
-        $(shell find ${DRIVERS_DIR}            -type f -name '*.c') \
-        $(shell find ${DEVICE_BSP_DIR}         -type f -name '*.c') \
-        $(shell find ${MIDDLEWARES_DIR}        -type f -name '*.c') \
-        $(BRIEFLZ_DIR)/depack.c
+# find returns files in directory order, which differs between filesystems.
+# Sort the lists so the link order, and with LTO the image size, is the same on every machine.
+SOURCE:=$(sort $(shell find ${THREADS_DIR}            -type f -name '*.c') \
+               $(shell find ${SOURCE_CORE_DIR}        -type f -name '*.c') \
+               $(shell find ${DRIVERS_DIR}            -type f -name '*.c') \
+               $(shell find ${DEVICE_BSP_DIR}         -type f -name '*.c') \
+               $(shell find ${MIDDLEWARES_DIR}        -type f -name '*.c') \
+               $(BRIEFLZ_DIR)/depack.c)
 
 # We exclude the USB-PD stack tests $(PD_DRIVER_TESTS_DIR)
-SOURCE_CPP:=$(shell find ${THREADS_DIR}      -type f -name '*.cpp') \
-            $(shell find ${SOURCE_CORE_DIR}  -type f -name '*.cpp') \
-            $(shell find ${DRIVERS_DIR}      -type f -name '*.cpp' -not -path "${PD_DRIVER_TESTS_DIR}/*" ) \
-            $(shell find ${DEVICE_BSP_DIR}   -type f -name '*.cpp') \
-            $(shell find ${MIDDLEWARES_DIR}  -type f -name '*.cpp')
+SOURCE_CPP:=$(sort $(shell find ${THREADS_DIR}      -type f -name '*.cpp') \
+                   $(shell find ${SOURCE_CORE_DIR}  -type f -name '*.cpp') \
+                   $(shell find ${DRIVERS_DIR}      -type f -name '*.cpp' -not -path "${PD_DRIVER_TESTS_DIR}/*" ) \
+                   $(shell find ${DEVICE_BSP_DIR}   -type f -name '*.cpp') \
+                   $(shell find ${MIDDLEWARES_DIR}  -type f -name '*.cpp'))
 
 
-S_SRCS:=$(shell find $(DEVICE_BSP_DIR) -type f -name '*.S')
+S_SRCS:=$(sort $(shell find $(DEVICE_BSP_DIR) -type f -name '*.S'))
 
 
 # Code optimisation ------------------------------------------------------------
