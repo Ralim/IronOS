@@ -40,6 +40,11 @@ ButtonState   buttonsAtDeviceBoot;                                      // We re
 OperatingMode currentOperatingMode = OperatingMode::InitialisationDone; // Current mode we are rendering
 guiContext    context;                                                  // Context passed to functions to aid in state during render passes
 
+#ifdef POW_PD
+static uint16_t pdModeAtMenuEntry;
+static bool     pdRestartPending;
+#endif
+
 OperatingMode handle_post_init_state();
 OperatingMode guiHandleDraw(void) {
   OLED::clearScreen(); // Clear ready for render pass
@@ -149,6 +154,13 @@ OperatingMode guiHandleDraw(void) {
   return newMode;
 }
 void guiRenderLoop(void) {
+#ifdef POW_PD
+  // Wait for the menu-exit chord to be released so it cannot affect startup.
+  if (pdRestartPending && !getButtonA() && !getButtonB()) {
+    pdRestartPending = false;
+    reboot();
+  }
+#endif
   OperatingMode newMode = guiHandleDraw(); // This does the screen drawing
 
   // Post draw we handle any state transitions
@@ -166,6 +178,14 @@ void guiRenderLoop(void) {
       }
     }
     memset(&context.scratch_state, 0, sizeof(context.scratch_state));
+#ifdef POW_PD
+    if (newMode == OperatingMode::SettingsMenu) {
+      pdModeAtMenuEntry = getSettingValue(SettingsOptions::USBPDMode);
+    } else if (currentOperatingMode == OperatingMode::SettingsMenu && newMode == OperatingMode::HomeScreen) {
+      // The settings menu has saved the new value. Never restart into a mode that can heat automatically.
+      pdRestartPending = pdModeAtMenuEntry != getSettingValue(SettingsOptions::USBPDMode) && getSettingValue(SettingsOptions::AutoStartMode) == autoStartMode_t::NO;
+    }
+#endif
     currentOperatingMode = newMode;
   }
 
