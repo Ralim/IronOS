@@ -24,10 +24,10 @@ settings:
     max: 38
     min: 24
     name: MinVoltageCells
-  - default: 90
+  - default: QC_VOLTAGE_DEFAULT
     increment: 2
     max: QC_VOLTAGE_MAX
-    min: 90
+    min: QC_VOLTAGE_MIN
     name: QCIdealVoltage
   - default: ORIENTATION_MODE
     increment: 1
@@ -111,7 +111,7 @@ settings:
     name: VoltageDiv
   - default: BOOST_TEMP
     increment: 10
-    max: MAX_TEMP_F
+    max: MAX_BOOST_SETTING
     min: 0
     name: BoostTemp
   - default: CALIBRATION_OFFSET
@@ -154,7 +154,7 @@ settings:
     max: 9
     min: 0
     name: PDMissingWarningCounter
-  - default: 41431 /*EN*/
+  - default: UI_DEFAULT_LANGUAGE
     increment: 0
     max: 0xFFFF
     min: 0
@@ -191,7 +191,7 @@ settings:
     name: BluetoothLE
   - default: 0
     increment: 1
-    max: 2
+    max: USB_PD_MODE_MAX
     min: 0
     name: USBPDMode
   - default: 4

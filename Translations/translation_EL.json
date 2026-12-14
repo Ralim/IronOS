@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Enables BLE"
     },
+    "HeatLogging": {
+      "displayText": "Καταγραφή θέρμανσης",
+      "description": "Αποθηκεύει διάφορες τιμές στη μνήμη flash για ανάγνωση αργότερα."
+    },
     "PowerLimit": {
       "displayText": "Ενεργειακό\nόριο",
       "description": "Μέγιστη ενέργεια που μπορεί να χρησιμοποιεί το κολλητήρι (W=watt)"

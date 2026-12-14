@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Abilita BLE"
     },
+    "HeatLogging": {
+      "displayText": "Registro termico",
+      "description": "Salva diversi valori nella memoria flash per leggerli in seguito."
+    },
     "PowerLimit": {
       "displayText": "Limite\npotenza",
       "description": "Imposta il valore di potenza massima erogabile al saldatore [watt]"

@@ -319,6 +319,10 @@
       "displayText": "Bluetooth",
       "description": "Enables BLE"
     },
+    "HeatLogging": {
+      "displayText": "加熱記錄",
+      "description": "將多項數值儲存喺快閃記憶體，方便之後讀取。"
+    },
     "PowerLimit": {
       "displayText": "功率限制",
       "description": "限制焫雞可用嘅最大功率 <W=watt（火）>"

@@ -319,6 +319,10 @@
       "displayText": "藍牙",
       "description": "開啟藍牙支援"
     },
+    "HeatLogging": {
+      "displayText": "加熱記錄",
+      "description": "將多項數值記錄到快閃記憶體，供稍後讀取。"
+    },
     "PowerLimit": {
       "displayText": "功率限制",
       "description": "限制烙鐵可用的最大功率 <W=watt（瓦特）>"

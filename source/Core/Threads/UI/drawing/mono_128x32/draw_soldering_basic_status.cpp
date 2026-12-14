@@ -1,7 +1,7 @@
 #include "power.hpp"
 #include "ui_drawing.hpp"
 #include <OperatingModes.h>
-#ifdef OLED_128x32
+#if defined(OLED_128x32) && !defined(OLED_128x64)
 #ifdef OLED_128x32_DENSE_UI // dense layout + compact font, only on models with the flash for it (see Sequre configuration.h)
 
 // [heat / boost column 16px][LARGE temp + °C 48px][info column: 20.0V / source / set point in the 6x8 font]

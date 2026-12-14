@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Enables BLE"
     },
+    "HeatLogging": {
+      "displayText": "Dnevnik segrevanja",
+      "description": "Shrani različne vrednosti v pomnilnik flash za poznejše branje."
+    },
     "PowerLimit": {
       "displayText": "Meja\nmoči",
       "description": "Največja dovoljena moč v vatih [W]"

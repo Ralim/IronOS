@@ -24,6 +24,7 @@ nav:
   - Flashing the firmware:
       - HS-01: Flashing/HS01.md
       - MHP30: Flashing/MHP30.md
+      - PTS200 (experimental): Flashing/PTS200.md
       - Pinecil V1: Flashing/Pinecil V1.md
       - Pinecil V2: Flashing/Pinecil V2.md
       - TS80(P): Flashing/TS80(P).md

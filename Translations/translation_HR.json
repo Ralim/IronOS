@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Enables BLE"
     },
+    "HeatLogging": {
+      "displayText": "Zapis grijanja",
+      "description": "Sprema različite vrijednosti u flash memoriju za kasnije čitanje."
+    },
     "PowerLimit": {
       "displayText": "Ograničenje\nsnage",
       "description": "Najveća snaga koju lemilica smije vući iz napajanja (W=watt)"
