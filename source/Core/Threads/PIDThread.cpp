@@ -318,20 +318,19 @@ void detectThermalRunaway(const TemperatureType_t currentTipTempInC, const uint3
     if (heatCycleStart == 0) {
       heatCycleStart = xTaskGetTickCount();
     }
-  } else {
-    heatCycleStart = 0;
-  }
-
-  if ((xTaskGetTickCount() - heatCycleStart) > (THERMAL_RUNAWAY_TIME_SEC * TICKS_SECOND)) {
-    if (tipTempMax > tiptempMin) {
-      // Have been heating for min seconds, check if the delta is large enough
-      TemperatureType_t delta = tipTempMax - tiptempMin;
-      haveSeenDelta           = true;
-
-      if (delta < THERMAL_RUNAWAY_TEMP_C && heaterThermalRunawayCounter < 255) {
-        heaterThermalRunawayCounter++;
+    if ((xTaskGetTickCount() - heatCycleStart) > (THERMAL_RUNAWAY_TIME_SEC * TICKS_SECOND)) {
+      if (tipTempMax >= tiptempMin) {
+        // Have been heating for min seconds, check if the delta is large enough
+        TemperatureType_t delta = tipTempMax - tiptempMin;
+        if (delta >= THERMAL_RUNAWAY_TEMP_C) {
+          haveSeenDelta = true;
+        } else if (heaterThermalRunawayCounter < 255) {
+          heaterThermalRunawayCounter++;
+        }
       }
     }
+  } else {
+    heatCycleStart = 0;
   }
 }
 
