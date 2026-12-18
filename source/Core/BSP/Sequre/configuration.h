@@ -163,7 +163,7 @@
  * The S60P (126K) and S99 (78K) enable it here for every language. The S60 and T55 only have 45K of
  * application flash after the bootloader and their CJK builds already sit within 1K of that limit
  * (ZH_CN would overflow by ~1K / ~1.4K), so for those two models build.sh passes DENSE_UI=1 to make
- * for every language except JA_JP / YUE_HK / ZH_CN / ZH_TW, which keep the default 128x32 layout.
+ * for every language except JA_JP / KO / YUE_HK / ZH_CN / ZH_TW, which keep the default 128x32 layout.
  */
 #ifdef MODEL_S60P
 #define VOLTAGE_DIV        460 // Default divider scaler
