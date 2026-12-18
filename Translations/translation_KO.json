@@ -269,7 +269,7 @@
     },
     "DisplayRotation": {
       "displayText": "화면 방향",
-      "description": "우=오른손 | 좌=왼손 | 자=자동"
+      "description": "우=오른손 | 좌=왼손 | A=자동"
     },
     "CooldownBlink": {
       "displayText": "잔열 점멸",
@@ -316,7 +316,7 @@
       "description": "솔더링 화면에 작은 글씨로 상세 정보 표시"
     },
     "BluetoothLE": {
-      "displayText": "Bluetooth\n",
+      "displayText": "Bluetooth",
       "description": "BLE 사용 (+=전체 접근 | R=읽기 전용)"
     },
     "PowerLimit": {
