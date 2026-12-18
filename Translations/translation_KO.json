@@ -91,7 +91,7 @@
       "description": ""
     },
     "SolderingMenu": {
-      "displayText": "인두 설정",
+      "displayText": "솔더링 설정",
       "description": ""
     },
     "PowerSavingMenu": {
@@ -109,16 +109,16 @@
   },
   "menuValues": {
     "USBPDModeDefault": {
-      "displayText": "기본 모드"
+      "displayText": "Default\nMode"
     },
     "USBPDModeNoDynamic": {
-      "displayText": "고정 전압"
+      "displayText": "No\nDynamic"
     },
     "USBPDModeSafe": {
-      "displayText": "안전 모드"
+      "displayText": "Safe\nMode"
     },
     "TipTypeAuto": {
-      "displayText": "자동 감지"
+      "displayText": "Auto\nSense"
     },
     "TipTypeT12Long": {
       "displayText": "TS100\nLong"
@@ -156,7 +156,7 @@
       "description": "QC 충전기에 요청할 최대 전압"
     },
     "PDNegTimeout": {
-      "displayText": "PD대기시간",
+      "displayText": "PD대기",
       "description": "일부 QC 충전기와의 호환을 위한 PD 협상 제한 시간 (100ms 단위)"
     },
     "USBPDMode": {
@@ -256,11 +256,11 @@
       "description": "인두가 꺼지기까지의 시간 (m=분)"
     },
     "HallEffSensitivity": {
-      "displayText": "홀 센서 감도",
-      "description": "자석 감지 감도 (1=가장 둔감 | ... | 9=가장 민감)"
+      "displayText": "자기 감도",
+      "description": "혼 센서 감도 (1=가장 둔감 | ... | 9=가장 민감)"
     },
     "HallEffSleepTimeout": {
-      "displayText": "홀 센서 대기",
+      "displayText": "자계 대기",
       "description": "홀 센서가 기준값을 넘었을 때 대기 모드로 들어가기까지의 시간"
     },
     "TemperatureUnit": {
@@ -316,7 +316,7 @@
       "description": "솔더링 화면에 작은 글씨로 상세 정보 표시"
     },
     "BluetoothLE": {
-      "displayText": "Bluetooth",
+      "displayText": "Bluetooth\n",
       "description": "BLE 사용 (+=전체 접근 | R=읽기 전용)"
     },
     "PowerLimit": {
