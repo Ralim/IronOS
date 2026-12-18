@@ -29,8 +29,16 @@ HERE = Path(__file__).resolve().parent
 
 @functools.lru_cache(maxsize=None)
 def cjk_font() -> Font:
-    with open(os.path.join(HERE, "wqy-bitmapsong/wenquanyi_9pt.bdf"), "rb") as f:
-        return bdfreader.read_bdf(f)
+    font: Font
+    with open(os.path.join(HERE, "wqy-bitmapsong/wenquanyi_9pt.bdf"), "rb") as f_cj:
+        font = bdfreader.read_bdf(f_cj)
+
+    with open(os.path.join(HERE, "galmuri/Galmuri11.bdf"), "rb") as f_k:
+        hangul = bdfreader.read_bdf(f_k)
+        for codepoint, glyph in hangul.glyphs_by_codepoint.items():
+            if 0xAC00 <= codepoint <= 0xD7A3:
+                font.glyphs_by_codepoint[codepoint] = glyph
+    return font
 
 
 # Loading a single JSON file

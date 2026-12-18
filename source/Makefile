@@ -28,10 +28,10 @@ OUTPUT_DIR=Objects/$(model)-dense
 DENSE_UI_DEFINE=-D OLED_128x32_DENSE_UI=1
 endif
 
-ALL_LANGUAGES=BE BG CS DA DE EL EN ES ET FI FR HR HU IT JA_JP LT NB NL_BE NL PL PT RO RU SK SL SR_CYRL SR_LATN SV TR UK UZ VI YUE_HK ZH_CN ZH_TW
+ALL_LANGUAGES=BE BG CS DA DE EL EN ES ET FI FR HR HU IT JA_JP KO LT NB NL_BE NL PL PT RO RU SK SL SR_CYRL SR_LATN SV TR UK UZ VI YUE_HK ZH_CN ZH_TW
 
-LANGUAGE_GROUP_CJK_LANGS=EN JA_JP YUE_HK ZH_TW ZH_CN
-LANGUAGE_GROUP_CJK_NAME=Chinese+Japanese
+LANGUAGE_GROUP_CJK_LANGS=EN JA_JP KO YUE_HK ZH_TW ZH_CN
+LANGUAGE_GROUP_CJK_NAME=Chinese+Japanese+Korean
 
 ifdef custom_multi_langs
 RUN_SHELL_CMD:=$(shell rm -Rf {Core/Gen,$(OUTPUT_DIR)/Core/Gen,$(HEXFILE_DIR)/*_Custom.*})
@@ -598,6 +598,7 @@ Core/Gen/Translation.%.cpp $(OUTPUT_DIR)/Core/Gen/translation.files/%.pickle: ..
 		../Translations/translations_definitions.json \
 		../Translations/font_tables.py                \
 		Makefile ../Translations/wqy-bitmapsong/wenquanyi_9pt.bdf \
+		../Translations/galmuri/Galmuri11.bdf         \
 		Core/Gen/macros.txt
 	@test -d Core/Gen || mkdir -p Core/Gen
 	@test -d $(OUTPUT_DIR)/Core/Gen/translation.files || mkdir -p $(OUTPUT_DIR)/Core/Gen/translation.files
@@ -699,6 +700,7 @@ Core/Gen/Translation_multi.$(1).cpp: $(patsubst %,../Translations/translation_%.
 		../Translations/translations_definitions.json \
 		../Translations/font_tables.py                \
 		Makefile ../Translations/wqy-bitmapsong/wenquanyi_9pt.bdf \
+		../Translations/galmuri/Galmuri11.bdf         \
 		Core/Gen/macros.txt
 	@test -d Core/Gen || mkdir -p Core/Gen
 	@test -d $(OUTPUT_DIR)/Core/Gen/translation.files || mkdir -p $(OUTPUT_DIR)/Core/Gen/translation.files

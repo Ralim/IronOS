@@ -1,0 +1,367 @@
+{
+  "languageCode": "KO",
+  "languageLocalName": "한국어",
+  "tempUnitFahrenheit": true,
+  "messagesWarn": {
+    "CalibrationDone": {
+      "message": "보정 완료!"
+    },
+    "ResetOKMessage": {
+      "message": "초기화 완료"
+    },
+    "SettingsResetMessage": {
+      "message": "일부 설정이 변경됨!"
+    },
+    "NoAccelerometerMessage": {
+      "message": "가속도계 없음!"
+    },
+    "NoPowerDeliveryMessage": {
+      "message": "USB-PD IC 없음!"
+    },
+    "LockingKeysString": {
+      "message": "잠김"
+    },
+    "UnlockingKeysString": {
+      "message": "잠금 해제"
+    },
+    "WarningKeysLockedString": {
+      "message": "!잠김!"
+    },
+    "WarningThermalRunaway": {
+      "message": "열 폭주"
+    },
+    "WarningTipShorted": {
+      "message": "!팁 단락!"
+    },
+    "SettingsCalibrationWarning": {
+      "message": "재부팅 전에 팁과 손잡이가 실온인지 확인하세요!"
+    },
+    "CJCCalibrating": {
+      "message": "보정 중"
+    },
+    "SettingsResetWarning": {
+      "message": "모든 설정을 기본값으로 되돌릴까요?"
+    },
+    "UVLOWarningString": {
+      "message": "전압 낮음"
+    },
+    "UndervoltageString": {
+      "message": "저전압"
+    },
+    "InputVoltageString": {
+      "message": "입력 V: "
+    },
+    "SleepingAdvancedString": {
+      "message": "대기 중..."
+    },
+    "SleepingTipAdvancedString": {
+      "message": "팁: "
+    },
+    "ProfilePreheatString": {
+      "message": "예열"
+    },
+    "ProfileCooldownString": {
+      "message": "냉각"
+    },
+    "DeviceFailedValidationWarning": {
+      "message": "이 기기는 위조품일 가능성이 높습니다!"
+    },
+    "TooHotToStartProfileWarning": {
+      "message": "고온 상태, 프로파일 시작 불가"
+    }
+  },
+  "characters": {
+    "SettingRightChar": "우",
+    "SettingLeftChar": "좌",
+    "SettingAutoChar": "자",
+    "SettingSlowChar": "저",
+    "SettingMediumChar": "중",
+    "SettingFastChar": "고",
+    "SettingStartSolderingChar": "S",
+    "SettingStartSleepChar": "Z",
+    "SettingStartSleepOffChar": "R",
+    "SettingLockBoostChar": "B",
+    "SettingLockFullChar": "F",
+    "SettingBLEOnChar": "+",
+    "SettingBLEReadOnlyChar": "R"
+  },
+  "menuGroups": {
+    "PowerMenu": {
+      "displayText": "전원 설정",
+      "description": ""
+    },
+    "SolderingMenu": {
+      "displayText": "납땜 설정",
+      "description": ""
+    },
+    "PowerSavingMenu": {
+      "displayText": "대기 모드",
+      "description": ""
+    },
+    "UIMenu": {
+      "displayText": "화면 설정",
+      "description": ""
+    },
+    "AdvancedMenu": {
+      "displayText": "고급 설정",
+      "description": ""
+    }
+  },
+  "menuValues": {
+    "USBPDModeDefault": {
+      "displayText": "기본 모드"
+    },
+    "USBPDModeNoDynamic": {
+      "displayText": "고정 전압"
+    },
+    "USBPDModeSafe": {
+      "displayText": "안전 모드"
+    },
+    "TipTypeAuto": {
+      "displayText": "자동 감지"
+    },
+    "TipTypeT12Long": {
+      "displayText": "TS100\nLong"
+    },
+    "TipTypeT12Short": {
+      "displayText": "Pine\nShort"
+    },
+    "TipTypeT12PTS": {
+      "displayText": "PTS\n200"
+    },
+    "TipTypeTS80": {
+      "displayText": "TS80\n"
+    },
+    "TipTypeJBCC210": {
+      "displayText": "JBC\nC210"
+    },
+    "TipTypeC245Stock": {
+      "displayText": "Stock\n5.5Ω"
+    },
+    "TipTypeC245JBC": {
+      "displayText": "JBC\n2.5Ω"
+    }
+  },
+  "menuOptions": {
+    "DCInCutoff": {
+      "displayText": "전원 종류",
+      "description": "배터리 과방전을 막는 차단 전압 설정 (DC=10V | S=셀당 3.3V, 전력 제한 해제)"
+    },
+    "MinVolCell": {
+      "displayText": "최저 전압",
+      "description": "배터리 셀당 최저 허용 전압 (3S: 3 - 3.7V | 4-6S: 2.4 - 3.7V)"
+    },
+    "QCMaxVoltage": {
+      "displayText": "QC 전압",
+      "description": "QC 충전기에 요청할 최대 전압"
+    },
+    "PDNegTimeout": {
+      "displayText": "PD 대기시간",
+      "description": "일부 QC 충전기와의 호환을 위한 PD 협상 제한 시간 (100ms 단위)"
+    },
+    "USBPDMode": {
+      "displayText": "PD 모드",
+      "description": "고정 전압=EPR과 PPS 사용 안 함 | 안전 모드=보정 저항 사용 안 함"
+    },
+    "BoostTemperature": {
+      "displayText": "부스트 온도",
+      "description": "부스트 모드에서 사용할 팁 온도"
+    },
+    "AutoStart": {
+      "displayText": "시작 동작",
+      "description": "S=납땜 온도로 가열 | Z=움직일 때까지 대기 온도 유지 | R=움직일 때까지 가열 없이 대기"
+    },
+    "TempChangeShortStep": {
+      "displayText": "짧게 눌러 조절",
+      "description": "버튼을 짧게 누를 때 바뀌는 온도 폭"
+    },
+    "TempChangeLongStep": {
+      "displayText": "길게 눌러 조절",
+      "description": "버튼을 길게 누를 때 바뀌는 온도 폭"
+    },
+    "LockingMode": {
+      "displayText": "버튼 잠금",
+      "description": "납땜 중 두 버튼을 길게 눌러 잠금 전환 (B=부스트만 허용 | F=전체 잠금)"
+    },
+    "ProfilePhases": {
+      "displayText": "단계 수",
+      "description": "프로파일 모드의 단계 수"
+    },
+    "ProfilePreheatTemp": {
+      "displayText": "예열 온도",
+      "description": "프로파일 모드 시작 시 이 온도까지 예열"
+    },
+    "ProfilePreheatSpeed": {
+      "displayText": "예열 속도",
+      "description": "이 속도로 예열 (초당 도)"
+    },
+    "ProfilePhase1Temp": {
+      "displayText": "1단계 온도",
+      "description": "이 단계가 끝날 때의 목표 온도"
+    },
+    "ProfilePhase1Duration": {
+      "displayText": "1단계 시간",
+      "description": "이 단계의 목표 시간 (초)"
+    },
+    "ProfilePhase2Temp": {
+      "displayText": "2단계 온도",
+      "description": ""
+    },
+    "ProfilePhase2Duration": {
+      "displayText": "2단계 시간",
+      "description": ""
+    },
+    "ProfilePhase3Temp": {
+      "displayText": "3단계 온도",
+      "description": ""
+    },
+    "ProfilePhase3Duration": {
+      "displayText": "3단계 시간",
+      "description": ""
+    },
+    "ProfilePhase4Temp": {
+      "displayText": "4단계 온도",
+      "description": ""
+    },
+    "ProfilePhase4Duration": {
+      "displayText": "4단계 시간",
+      "description": ""
+    },
+    "ProfilePhase5Temp": {
+      "displayText": "5단계 온도",
+      "description": ""
+    },
+    "ProfilePhase5Duration": {
+      "displayText": "5단계 시간",
+      "description": ""
+    },
+    "ProfileCooldownSpeed": {
+      "displayText": "냉각 속도",
+      "description": "프로파일 모드 종료 시 이 속도로 냉각 (초당 도)"
+    },
+    "MotionSensitivity": {
+      "displayText": "동작 감도",
+      "description": "1=가장 둔감 | ... | 9=가장 민감"
+    },
+    "SleepTemperature": {
+      "displayText": "대기 온도",
+      "description": "대기 모드일 때의 팁 온도"
+    },
+    "SleepTimeout": {
+      "displayText": "대기 시간",
+      "description": "대기 모드로 들어가기까지의 시간 (s=초 | m=분)"
+    },
+    "ShutdownTimeout": {
+      "displayText": "자동 꺼짐",
+      "description": "인두가 꺼지기까지의 시간 (m=분)"
+    },
+    "HallEffSensitivity": {
+      "displayText": "홀 센서 감도",
+      "description": "자석 감지 감도 (1=가장 둔감 | ... | 9=가장 민감)"
+    },
+    "HallEffSleepTimeout": {
+      "displayText": "홀 센서 대기",
+      "description": "홀 센서가 기준값을 넘었을 때 대기 모드로 들어가기까지의 시간"
+    },
+    "TemperatureUnit": {
+      "displayText": "온도 단위",
+      "description": "C=섭씨 | F=화씨"
+    },
+    "DisplayRotation": {
+      "displayText": "화면 방향",
+      "description": "우=오른손 | 좌=왼손 | 자=자동"
+    },
+    "CooldownBlink": {
+      "displayText": "냉각 중 깜박임",
+      "description": "팁이 뜨거운 동안 대기 화면의 온도 표시를 깜박임"
+    },
+    "ScrollingSpeed": {
+      "displayText": "스크롤 속도",
+      "description": "설명 글이 흐르는 속도 (저=느림 | 고=빠름)"
+    },
+    "ReverseButtonTempChange": {
+      "displayText": "+ - 키 바꾸기",
+      "description": "온도 조절 버튼의 방향을 서로 바꿈"
+    },
+    "ReverseButtonSettings": {
+      "displayText": "A B 키 바꾸기",
+      "description": "설정 메뉴에서 쓰는 버튼을 서로 바꿈"
+    },
+    "AnimSpeed": {
+      "displayText": "애니메이션 속도",
+      "description": "메뉴 아이콘 애니메이션 속도 (저=느림 | 중=보통 | 고=빠름)"
+    },
+    "AnimLoop": {
+      "displayText": "애니메이션 반복",
+      "description": "메인 메뉴 아이콘 애니메이션 반복 재생"
+    },
+    "Brightness": {
+      "displayText": "화면 밝기",
+      "description": "OLED 화면 밝기 조절"
+    },
+    "ColourInversion": {
+      "displayText": "화면 반전",
+      "description": "OLED 화면 색 반전"
+    },
+    "LOGOTime": {
+      "displayText": "부팅 로고",
+      "description": "부팅 로고 표시 시간 설정 (s=초)"
+    },
+    "AdvancedIdle": {
+      "displayText": "상세 대기 화면",
+      "description": "대기 화면에 작은 글씨로 상세 정보 표시"
+    },
+    "AdvancedSoldering": {
+      "displayText": "상세 납땜 화면",
+      "description": "납땜 화면에 작은 글씨로 상세 정보 표시"
+    },
+    "BluetoothLE": {
+      "displayText": "Bluetooth\n",
+      "description": "BLE 사용 (+=전체 접근 | R=읽기 전용)"
+    },
+    "PowerLimit": {
+      "displayText": "전력 제한",
+      "description": "인두가 쓸 수 있는 평균 최대 전력 (W=와트)"
+    },
+    "CalibrateCJC": {
+      "displayText": "CJC 보정",
+      "description": "다음 부팅 때 냉접점 보상(CJC) 보정 (온도 차가 5°C 미만이면 필요 없음)"
+    },
+    "VoltageCalibration": {
+      "displayText": "입력 전압 보정",
+      "description": "입력 전압(VIN) 보정 시작 (길게 눌러 종료)"
+    },
+    "PowerPulsePower": {
+      "displayText": "전력 펄스",
+      "description": "전원이 꺼지지 않게 유지하는 펄스의 세기 (W=와트)"
+    },
+    "PowerPulseWait": {
+      "displayText": "펄스 간격",
+      "description": "전원 유지 펄스를 보내기 전 대기 시간 (x 2.5s)"
+    },
+    "PowerPulseDuration": {
+      "displayText": "펄스 길이",
+      "description": "전원 유지 펄스의 지속 시간 (x 250ms)"
+    },
+    "SettingsReset": {
+      "displayText": "설정 초기화",
+      "description": "모든 설정을 기본값으로 초기화"
+    },
+    "LanguageSwitch": {
+      "displayText": "언어: 한국어",
+      "description": ""
+    },
+    "SolderingTipType": {
+      "displayText": "팁 종류",
+      "description": "장착된 팁 종류 선택"
+    },
+    "BuzzerEnabled": {
+      "displayText": "부저",
+      "description": "설정 온도에 도달했을 때와 프로파일이 끝날 때 삐 소리"
+    },
+    "LEDMode": {
+      "displayText": "LED",
+      "description": "끔, 1=상태, 2=온도, 3=전력"
+    }
+  }
+}
