@@ -73,7 +73,7 @@
   "characters": {
     "SettingRightChar": "우",
     "SettingLeftChar": "좌",
-    "SettingAutoChar": "자",
+    "SettingAutoChar": "A",
     "SettingSlowChar": "저",
     "SettingMediumChar": "중",
     "SettingFastChar": "고",
@@ -91,7 +91,7 @@
       "description": ""
     },
     "SolderingMenu": {
-      "displayText": "납땜 설정",
+      "displayText": "인두 설정",
       "description": ""
     },
     "PowerSavingMenu": {
@@ -152,36 +152,36 @@
       "description": "배터리 셀당 최저 허용 전압 (3S: 3 - 3.7V | 4-6S: 2.4 - 3.7V)"
     },
     "QCMaxVoltage": {
-      "displayText": "QC 전압",
+      "displayText": "QC전압",
       "description": "QC 충전기에 요청할 최대 전압"
     },
     "PDNegTimeout": {
-      "displayText": "PD 대기시간",
+      "displayText": "PD대기시간",
       "description": "일부 QC 충전기와의 호환을 위한 PD 협상 제한 시간 (100ms 단위)"
     },
     "USBPDMode": {
-      "displayText": "PD 모드",
+      "displayText": "PD모드",
       "description": "고정 전압=EPR과 PPS 사용 안 함 | 안전 모드=보정 저항 사용 안 함"
     },
     "BoostTemperature": {
-      "displayText": "부스트 온도",
+      "displayText": "부스트",
       "description": "부스트 모드에서 사용할 팁 온도"
     },
     "AutoStart": {
       "displayText": "시작 동작",
-      "description": "S=납땜 온도로 가열 | Z=움직일 때까지 대기 온도 유지 | R=움직일 때까지 가열 없이 대기"
+      "description": "S=솔더링 온도로 가열 | Z=움직일 때까지 대기 온도 유지 | R=움직일 때까지 가열 없이 대기"
     },
     "TempChangeShortStep": {
-      "displayText": "짧게 눌러 조절",
+      "displayText": "짧게 누름",
       "description": "버튼을 짧게 누를 때 바뀌는 온도 폭"
     },
     "TempChangeLongStep": {
-      "displayText": "길게 눌러 조절",
+      "displayText": "길게 누름",
       "description": "버튼을 길게 누를 때 바뀌는 온도 폭"
     },
     "LockingMode": {
       "displayText": "버튼 잠금",
-      "description": "납땜 중 두 버튼을 길게 눌러 잠금 전환 (B=부스트만 허용 | F=전체 잠금)"
+      "description": "솔더링 중 두 버튼을 길게 눌러 잠금 전환 (B=부스트만 허용 | F=전체 잠금)"
     },
     "ProfilePhases": {
       "displayText": "단계 수",
@@ -272,7 +272,7 @@
       "description": "우=오른손 | 좌=왼손 | 자=자동"
     },
     "CooldownBlink": {
-      "displayText": "냉각 중 깜박임",
+      "displayText": "잔열 점멸",
       "description": "팁이 뜨거운 동안 대기 화면의 온도 표시를 깜박임"
     },
     "ScrollingSpeed": {
@@ -280,19 +280,19 @@
       "description": "설명 글이 흐르는 속도 (저=느림 | 고=빠름)"
     },
     "ReverseButtonTempChange": {
-      "displayText": "+ - 키 바꾸기",
+      "displayText": "+- 반전",
       "description": "온도 조절 버튼의 방향을 서로 바꿈"
     },
     "ReverseButtonSettings": {
-      "displayText": "A B 키 바꾸기",
+      "displayText": "AB 반전",
       "description": "설정 메뉴에서 쓰는 버튼을 서로 바꿈"
     },
     "AnimSpeed": {
-      "displayText": "애니메이션 속도",
+      "displayText": "모션 속도",
       "description": "메뉴 아이콘 애니메이션 속도 (저=느림 | 중=보통 | 고=빠름)"
     },
     "AnimLoop": {
-      "displayText": "애니메이션 반복",
+      "displayText": "모션 반복",
       "description": "메인 메뉴 아이콘 애니메이션 반복 재생"
     },
     "Brightness": {
@@ -308,12 +308,12 @@
       "description": "부팅 로고 표시 시간 설정 (s=초)"
     },
     "AdvancedIdle": {
-      "displayText": "상세 대기 화면",
+      "displayText": "대기 상세",
       "description": "대기 화면에 작은 글씨로 상세 정보 표시"
     },
     "AdvancedSoldering": {
-      "displayText": "상세 납땜 화면",
-      "description": "납땜 화면에 작은 글씨로 상세 정보 표시"
+      "displayText": "솔더링 상세",
+      "description": "솔더링 화면에 작은 글씨로 상세 정보 표시"
     },
     "BluetoothLE": {
       "displayText": "Bluetooth\n",
