@@ -1,3 +1,4 @@
+#include "ButtonTimeout.hpp"
 #include "Buttons.hpp"
 #include "OperatingModeUtilities.h"
 
@@ -6,6 +7,14 @@ extern TickType_t lastMovementTime;
 
 bool shouldBeSleeping() {
 #ifndef NO_SLEEP_MODE
+  if (useButtonTimeouts()) {
+    // Preserve start-asleep until the first button press.
+    if (!lastMovementTime && !lastButtonTime) {
+      return true;
+    }
+    const TickType_t timeout = getSleepTimeout();
+    return timeout && (TickType_t)(xTaskGetTickCount() - lastButtonTime) >= timeout;
+  }
   // Return true if the iron should be in sleep mode
   if (getSettingValue(SettingsOptions::Sensitivity) && getSettingValue(SettingsOptions::SleepTime)) {
     // In auto start we are asleep until movement

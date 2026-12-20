@@ -1,10 +1,11 @@
+#include "ButtonTimeout.hpp"
 #include "OperatingModeUtilities.h"
 
 #ifndef NO_SLEEP_MODE
 
 uint32_t getSleepTimeout(void) {
 
-  if (getSettingValue(SettingsOptions::Sensitivity) && getSettingValue(SettingsOptions::SleepTime)) {
+  if ((useButtonTimeouts() || getSettingValue(SettingsOptions::Sensitivity)) && getSettingValue(SettingsOptions::SleepTime)) {
 
     uint32_t sleepThres = 0;
     if (getSettingValue(SettingsOptions::SleepTime) < 6) {
