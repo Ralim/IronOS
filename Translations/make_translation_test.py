@@ -32,7 +32,9 @@ class TestMakeTranslation(unittest.TestCase):
             "characters": [],
         }
         lang = {
-            "menuOptions": {"Option": {"displayText": "模式", "description": "設定模式"}},
+            "menuOptions": {
+                "Option": {"displayText": "模式", "description": "設定模式"}
+            },
             "menuValues": {"Value": {"displayText": "自動"}},
             "menuGroups": {},
             "messagesWarn": {},
