@@ -28,7 +28,7 @@
       "message": "!GESPERRT!"
     },
     "WarningThermalRunaway": {
-      "message": "Thermal\nRunaway"
+      "message": "thermisches\nDurchgehen"
     },
     "WarningTipShorted": {
       "message": "!Lötspitze\nkurzgeschlossen!"
@@ -109,16 +109,16 @@
   },
   "menuValues": {
     "USBPDModeDefault": {
-      "displayText": "Standart\nModus"
+      "displayText": "Standard\nModus"
     },
     "USBPDModeNoDynamic": {
-      "displayText": "No\nDynamic"
+      "displayText": "Ohne\nDynamik"
     },
     "USBPDModeSafe": {
       "displayText": "Schutz\nModus"
     },
     "TipTypeAuto": {
-      "displayText": "Auto\nErkenung"
+      "displayText": "Auto\nErkennung"
     },
     "TipTypeT12Long": {
       "displayText": "TS100\nLang"
@@ -136,7 +136,7 @@
       "displayText": "JBC\nC210"
     },
     "TipTypeC245Stock": {
-      "displayText": "Stock\n5.5Ω"
+      "displayText": "Standard\n5.5Ω"
     },
     "TipTypeC245JBC": {
       "displayText": "JBC\n2.5Ω"
@@ -156,11 +156,11 @@
       "description": "Maximal zulässige Spannung der verwendeten Spannungsversorgung (V=Volt)"
     },
     "PDNegTimeout": {
-      "displayText": "PD\ntimeout",
+      "displayText": "PD\nTimeout",
       "description": "PD Abfragedauer in 100ms Schritten (Kompatibilität mit best. QC-Ladegeräten)"
     },
     "USBPDMode": {
-      "displayText": "PD\nMode",
+      "displayText": "PD\nModus",
       "description": "Aktiviert PPS & EPR"
     },
     "BoostTemperature": {
@@ -260,7 +260,7 @@
       "description": "Empfindlichkeit der Hall-Sonde um den Ruhemodus auszulösen (1=minimal | ... | 9=maximal)"
     },
     "HallEffSleepTimeout": {
-      "displayText": "HallSensor\nSleepTime",
+      "displayText": "Hall-Sensor\nRuhezeit",
       "description": "Dauer vor dem Wechsel in den \"Ruhemodus\", nachdem die Hall-Sonde auslöst"
     },
     "TemperatureUnit": {
