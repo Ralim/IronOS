@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Włącza Bluetooth Low Energy"
     },
+    "HeatLogging": {
+      "displayText": "Dziennik grzania",
+      "description": "Zapisuje różne wartości w pamięci flash do późniejszego odczytu."
+    },
     "PowerLimit": {
       "displayText": "Ogr.\nmocy",
       "description": "Maksymalna moc (W), jakiej może użyć lutownica"

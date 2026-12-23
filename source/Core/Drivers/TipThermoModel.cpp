@@ -82,6 +82,7 @@ TemperatureType_t TipThermoModel::convertFtoC(TemperatureType_t degF) {
   }
   return ((degF - 32) * 5) / 9;
 }
+#ifndef BSP_TIP_TEMPERATURE
 TemperatureType_t TipThermoModel::getTipInC(bool sampleNow) {
   TemperatureType_t currentTipTempInC = TipThermoModel::convertTipRawADCToDegC(getTipRawTemp(sampleNow));
   currentTipTempInC += getHandleTemperature(sampleNow) / 10; // Add handle offset
@@ -91,6 +92,8 @@ TemperatureType_t TipThermoModel::getTipInC(bool sampleNow) {
   }
   return currentTipTempInC;
 }
+
+#endif
 
 TemperatureType_t TipThermoModel::getTipInF(bool sampleNow) {
   TemperatureType_t currentTipTempInF = getTipInC(sampleNow);

@@ -1,3 +1,6 @@
+#ifdef MODEL_PTS200
+#include <algorithm>
+#endif
 
 #include "OperatingModes.h"
 #include "SolderingCommon.h"
@@ -107,6 +110,12 @@ OperatingMode gui_solderingMode(const ButtonState buttons, guiContext *cxt) {
    */
 
   // Update the setpoints for the temperature
+#ifdef MODEL_PTS200
+  const auto setpoint   = getSettingValue(SettingsOptions::SolderingTemp);
+  const auto solderingC = getSettingValue(SettingsOptions::TemperatureInF) ? TipThermoModel::convertFtoC(setpoint) : setpoint;
+  const auto boostC     = cxt->scratch_state.state2 ? getSettingValue(SettingsOptions::BoostTemp) : 0;
+  currentTempTargetDegC = std::min<int>(solderingC + boostC, MAX_TEMP_C);
+#else
   if (cxt->scratch_state.state2) {
     if (getSettingValue(SettingsOptions::TemperatureInF)) {
       currentTempTargetDegC = TipThermoModel::convertFtoC(getSettingValue(SettingsOptions::BoostTemp));
@@ -120,6 +129,7 @@ OperatingMode gui_solderingMode(const ButtonState buttons, guiContext *cxt) {
       currentTempTargetDegC = (getSettingValue(SettingsOptions::SolderingTemp));
     }
   }
+#endif
 
   // Update status
   int error = currentTempTargetDegC - TipThermoModel::getTipInC();

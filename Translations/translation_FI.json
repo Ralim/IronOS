@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "BLE käyttöön."
     },
+    "HeatLogging": {
+      "displayText": "Lämmitysloki",
+      "description": "Tallentaa eri arvoja flash-muistiin myöhempää lukemista varten."
+    },
     "PowerLimit": {
       "displayText": "Tehon-\nrajoitus",
       "description": "Suurin sallittu teho (Watti)"

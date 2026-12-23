@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Activer le bluetooth basse consommation"
     },
+    "HeatLogging": {
+      "displayText": "Journal de chauffe",
+      "description": "Enregistre plusieurs valeurs en mémoire flash pour les lire plus tard."
+    },
     "PowerLimit": {
       "displayText": "Limite de\npuissance",
       "description": "Puissance maximale utilisable (W=watts)"

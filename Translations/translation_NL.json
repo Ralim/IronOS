@@ -319,6 +319,10 @@
       "displayText": "Blue-\ntooth",
       "description": "Zet Bluetooth aan"
     },
+    "HeatLogging": {
+      "displayText": "Verwarmingslog",
+      "description": "Slaat verschillende waarden op in het flashgeheugen om ze later uit te lezen."
+    },
     "PowerLimit": {
       "displayText": "P\nlimiet",
       "description": "Gemiddelde maximale vermogen dat de soldeerbout mag gebruiken (W=watt)"

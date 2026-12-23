@@ -13,6 +13,9 @@ void ui_draw_debug_menu(const uint8_t item_number) {
   OLED::print(SmallSymbolVersionNumber, FontStyle::SMALL); // Print version number
   OLED::setCursor(0, 16);                                  // second line
   OLED::print(DebugMenu[item_number], FontStyle::SMALL);
+#ifdef OLED_128x64
+  OLED::setCursor(0, 32);
+#endif
   switch (item_number) {
   case 0: // Build Date
     break;
@@ -118,5 +121,14 @@ void ui_draw_debug_menu(const uint8_t item_number) {
   default:
     break;
   }
+#ifdef OLED_128x64
+  if (item_number != 4) {
+    OLED::setCursor(0, 48);
+    OLED::print(SmallSymbolVBus, FontStyle::SMALL);
+    OLED::setCursor(48, 48);
+    printVoltage();
+    OLED::print(SmallSymbolVolts, FontStyle::SMALL);
+  }
+#endif
 }
 #endif

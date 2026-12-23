@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Tillåter BLE"
     },
+    "HeatLogging": {
+      "displayText": "Värmelogg",
+      "description": "Sparar olika värden i flashminnet för senare avläsning."
+    },
     "PowerLimit": {
       "displayText": "Max-\neffekt",
       "description": "Maximal effekt som enheten kan använda (Watt)"

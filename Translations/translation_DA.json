@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Aktivere BLE"
     },
+    "HeatLogging": {
+      "displayText": "Varmelog",
+      "description": "Gemmer forskellige værdier i flashhukommelsen til senere aflæsning."
+    },
     "PowerLimit": {
       "displayText": "Strøm\nbegrænsning",
       "description": "Maksimal effekt Loddekolben kan bruge (W=watt)"

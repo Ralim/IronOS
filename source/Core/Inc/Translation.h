@@ -24,6 +24,13 @@ extern const char *SmallSymbolOhm;
 extern const char *SmallSymbolLessThan;
 extern const char *SmallSymbolKiloHertz;
 extern const char *SmallSymbolMax;
+#ifdef MODEL_PTS200
+extern const char *SmallSymbolPDMaximum;
+extern const char *SmallSymbolCloseParen;
+extern const char *SmallSymbolHeatLog;
+extern const char *SmallSymbolHeatLogOn;
+extern const char *SmallSymbolHeatLogOff;
+#endif
 extern const char *SmallSymbolPercent;
 extern const char *SmallSymbolDegreeSign; // bare degree sign for the compact status rows
 extern const char *LargeSymbolAmps;
@@ -118,6 +125,7 @@ enum class SettingsItemIndex : uint8_t {
   SolderingTipType,
   BuzzerEnabled,
   LEDMode,
+  HeatLogging,
   NUM_ITEMS,
 };
 

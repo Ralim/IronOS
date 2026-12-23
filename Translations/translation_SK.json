@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Zapne BLE"
     },
+    "HeatLogging": {
+      "displayText": "Záznam ohrevu",
+      "description": "Ukladá rôzne hodnoty do pamäte flash na neskoršie načítanie."
+    },
     "PowerLimit": {
       "displayText": "Obmedzenie\nvýkonu",
       "description": "Obmedzenie výkonu podľa použitého zdroja (watt)"

@@ -319,6 +319,10 @@
       "displayText": "Bluetooth\n",
       "description": "Enables BLE"
     },
+    "HeatLogging": {
+      "displayText": "Varmelogg",
+      "description": "Lagrer ulike verdier i flashminnet for senere avlesning."
+    },
     "PowerLimit": {
       "displayText": "Effekt-\ngrense",
       "description": "Maks effekt jernet kan bruke (W=watt)"

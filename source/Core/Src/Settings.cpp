@@ -13,6 +13,9 @@
 #include "Setup.h"
 #include "Translation.h"
 #include "configuration.h"
+#ifdef MODEL_PTS200
+#include "Supply.hpp"
+#endif
 #include <string.h> // for memset
 bool sanitiseSettings();
 
@@ -20,11 +23,13 @@ bool sanitiseSettings();
  * Used to constrain the QC 3.0 Voltage selection to suit hardware.
  * We allow a little overvoltage for users who want to push it
  */
+#ifndef QC_VOLTAGE_MAX
 #ifdef POW_QC_20V
 #define QC_VOLTAGE_MAX 220
 #else
 #define QC_VOLTAGE_MAX 140
 #endif /* POW_QC_20V */
+#endif /* QC_VOLTAGE_MAX */
 
 // char (*__kaboom)[sizeof(systemSettingsType)] = 1; // Uncomment to print size at compile time
 volatile systemSettingsType systemSettings;
@@ -102,6 +107,13 @@ bool sanitiseSettings() {
     }
     systemSettings.length = (int)SettingsOptions::SettingsOptionsLength;
   }
+#ifdef MODEL_PTS200
+  const auto pdIndex = static_cast<int>(SettingsOptions::USBPDMode);
+  if (systemSettings.settingsValues[pdIndex] == 4) {
+    systemSettings.settingsValues[pdIndex] = PTS200::normalisePDProfile(4);
+    dirty                                  = true;
+  }
+#endif
   for (int i = 0; i < (int)SettingsOptions::SettingsOptionsLength; i++) {
     // Check min max for all settings, if outside the range, move to default
     if (systemSettings.settingsValues[i] < settingsConstants[i].min || systemSettings.settingsValues[i] > settingsConstants[i].max) {
