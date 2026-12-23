@@ -193,7 +193,9 @@ def get_debug_menu(macros: frozenset = frozenset()) -> List[str]:
     ] + extra_items
 
 
-def get_accel_names_list() -> List[str]:
+def get_accel_names_list(macros: frozenset = frozenset()) -> List[str]:
+    # AccelType::QMA is the last entry, so only models that can detect it need the name
+    extra_items = ["QMA"] if "ACCEL_QMA" in macros else []
     return [
         "Scanning",
         "None",
@@ -204,7 +206,7 @@ def get_accel_names_list() -> List[str]:
         "SC7A20",
         "GPIO",
         "LIS2 CLONE",
-    ]
+    ] + extra_items
 
 
 def get_power_source_list() -> List[str]:
@@ -365,7 +367,7 @@ def get_letter_counts(defs: dict, lang: dict, build_version: str) -> Dict:
     big_font_messages.append("°")
 
     small_font_messages.extend(get_debug_menu(BUILD_MACROS))
-    small_font_messages.extend(get_accel_names_list())
+    small_font_messages.extend(get_accel_names_list(BUILD_MACROS))
     small_font_messages.extend(get_power_source_list())
 
     # collapse all strings down into the composite letters and store totals for these
@@ -518,7 +520,7 @@ def _terminus_font(size: str) -> Font:
 
 def get_terminus_bytes(sym: str, size: str) -> bytes:
     """Render `sym` from a Terminus BDF into the IronOS column-major strip format.
-    Missing glyphs (or non-single-char symbols) render blank (compresses away)."""
+    Use the existing CJK glyphs for the large font when Terminus lacks them."""
     _, dst_w, dst_h, ascent = TERMINUS_FONTS[size]
     blank = bytes(dst_w * (dst_h // 8))
     if len(sym) != 1:
@@ -526,6 +528,20 @@ def get_terminus_bytes(sym: str, size: str) -> bytes:
     try:
         glyph: Glyph = _terminus_font(size)[ord(sym)]
     except KeyError:
+        if size == "12x24":
+            cjk = get_cjk_glyph(sym)
+            if cjk is not None:
+                # Centre the 12x16 glyph in the 12x24 cell without scaling it.
+                upper = cjk[:12]
+                lower = cjk[12:]
+                return bytes(
+                    [col << 4 & 0xFF for col in upper]
+                    + [
+                        (top >> 4) | (bottom << 4 & 0xFF)
+                        for top, bottom in zip(upper, lower)
+                    ]
+                    + [col >> 4 for col in lower]
+                )
         return blank
     data = glyph.data
     src_left, src_bottom, src_w, src_h = glyph.get_bounding_box()
@@ -1294,7 +1310,7 @@ def get_translation_common_text(
     # accel names
     translation_common_text += "const char* AccelTypeNames[] = {\n"
 
-    for c in get_accel_names_list():
+    for c in get_accel_names_list(BUILD_MACROS):
         translation_common_text += (
             f'\t "{convert_string(small_symbol_conversion_table, c)}",//{c} \n'
         )
@@ -1364,6 +1380,7 @@ def get_translation_strings_and_indices_text(
         translation_id: str,
         force_large_text: bool = False,
         force_small_text: bool = False,
+        large_font_marker: bool = True,
     ):
         encoded_data: bytes
         if force_small_text or (
@@ -1373,7 +1390,7 @@ def get_translation_strings_and_indices_text(
                 small_font_symbol_conversion_table, message
             )
         else:
-            if force_large_text is False:
+            if large_font_marker and not message.startswith("\n"):
                 message = "\n" + message
             encoded_data = convert_string_bytes(
                 large_font_symbol_conversion_table, message
@@ -1389,6 +1406,7 @@ def get_translation_strings_and_indices_text(
             "menuOptions" + record["id"] + "description",
             force_large_text=not use_small,
             force_small_text=use_small,
+            large_font_marker=DESCRIPTIONS_USE_SMALL_FONT,
         )
         encode_string_and_add(
             lang_data["displayText"], "menuOptions" + record["id"] + "displayText"
@@ -1413,6 +1431,7 @@ def get_translation_strings_and_indices_text(
             "menuGroups" + record["id"] + "description",
             force_large_text=not use_small,
             force_small_text=use_small,
+            large_font_marker=DESCRIPTIONS_USE_SMALL_FONT,
         )
         encode_string_and_add(
             lang_data["displayText"], "menuGroups" + record["id"] + "displayText"
