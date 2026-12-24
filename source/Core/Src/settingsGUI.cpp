@@ -14,6 +14,7 @@
 #include "cmsis_os.h"
 #include "configuration.h"
 #include "main.hpp"
+#include "power.hpp"
 #include "ui_drawing.hpp"
 
 #ifdef POW_DC
@@ -134,7 +135,11 @@ static bool showSolderingTipType(void);
 #ifdef OLED_128x32
 #define VALUE_FONT        FontStyle::SMALL
 #define VALUE_SYMBOL(sym) SmallSymbol##sym
-#define VALUE_Y           8
+#ifdef OLED_128x64
+#define VALUE_Y (OLED_HEIGHT / 2)
+#else
+#define VALUE_Y 8
+#endif
 #else
 #define VALUE_FONT        FontStyle::LARGE
 #define VALUE_SYMBOL(sym) LargeSymbol##sym
@@ -997,10 +1002,10 @@ static void displayLogoTime(void) {
     OLED::drawUnavailableIcon();
     break;
   case logoMode_t::ONETIME:
-    OLED::drawArea(OLED_WIDTH - OLED_HEIGHT - 2, 0, OLED_HEIGHT, OLED_HEIGHT, RepeatOnce);
+    OLED::drawArea(OLED_WIDTH - OLED_ICON_SIZE - 2, OLED_HEIGHT - OLED_ICON_SIZE, OLED_ICON_SIZE, OLED_ICON_SIZE, RepeatOnce);
     break;
   case logoMode_t::INFINITY:
-    OLED::drawArea(OLED_WIDTH - OLED_HEIGHT - 2, 0, OLED_HEIGHT, OLED_HEIGHT, RepeatInf);
+    OLED::drawArea(OLED_WIDTH - OLED_ICON_SIZE - 2, OLED_HEIGHT - OLED_ICON_SIZE, OLED_ICON_SIZE, OLED_ICON_SIZE, RepeatInf);
     break;
   default:
     OLED::printNumber(getSettingValue(SettingsOptions::LOGOTime), 1, VALUE_FONT);
@@ -1033,10 +1038,33 @@ static void displayBluetoothLE(void) {
 #endif /* BLE_ENABLED */
 
 static void displayPowerLimit(void) {
-  if (getSettingValue(SettingsOptions::PowerLimit) == 0) {
+  const uint16_t requestedWatts = getSettingValue(SettingsOptions::PowerLimit);
+  const int32_t  availableX10   = getX10WattageLimits();
+  if (availableX10 > 0 && (!requestedWatts || availableX10 < requestedWatts * 10)) {
+    const int16_t x = OLED::getCursorX();
+#ifdef OLED_128x32
+    constexpr int lineHeight = 16;
+    constexpr int charWidth  = 8;
+#else
+    constexpr int lineHeight = 8;
+    constexpr int charWidth  = 6;
+#endif
+    OLED::setCursor(x, OLED_HEIGHT - 2 * lineHeight);
+    if (requestedWatts) {
+      OLED::printNumber(requestedWatts, 3, FontStyle::SMALL, true);
+      OLED::print(SmallSymbolWatts, FontStyle::SMALL);
+    } else {
+      OLED::print(SmallSymbolMinus, FontStyle::SMALL);
+    }
+    OLED::setCursor(x, OLED_HEIGHT - lineHeight);
+    // A translated label and a three-digit value need seven character cells.
+    OLED::print(x + 7 * charWidth < OLED_WIDTH ? SmallSymbolMax : SmallSymbolSlash, FontStyle::SMALL);
+    OLED::printNumber(availableX10 / 10, 3, FontStyle::SMALL, true);
+    OLED::print(SmallSymbolWatts, FontStyle::SMALL);
+  } else if (!requestedWatts) {
     OLED::drawUnavailableIcon();
   } else {
-    OLED::printNumber(getSettingValue(SettingsOptions::PowerLimit), 3, VALUE_FONT);
+    OLED::printNumber(requestedWatts, 3, VALUE_FONT);
     OLED::print(VALUE_SYMBOL(Watts), VALUE_FONT);
   }
 }
@@ -1132,7 +1160,12 @@ static bool animOpenState = false;
 static void displayMenu(size_t index) {
   // Call into the menu
   // Draw title
-  OLED::printWholeScreen(translatedString(Tr->SettingsMenuEntries[index]));
+#ifdef OLED_128x64
+  constexpr uint8_t titleY = 16;
+#else
+  constexpr uint8_t titleY = 0;
+#endif
+  OLED::printWholeScreen(translatedString(Tr->SettingsMenuEntries[index]), titleY);
   static TickType_t menuSwitchLoopTick = 0;
   static size_t     menuCurrentIndex   = sizeof(rootSettingsMenu) + 1;
   TickType_t        step               = TICKS_100MS * 5;
@@ -1168,7 +1201,8 @@ static void displayMenu(size_t index) {
   // 16 pixel wide image
   // less 2 pixel wide scrolling indicator
 
-  OLED::drawArea(OLED_WIDTH - SETTINGS_ICON_WIDTH - 2, 0, SETTINGS_ICON_WIDTH, SETTINGS_ICON_HEIGHT, (&SettingsMenuIcons[index][(SETTINGS_ICON_WIDTH * (SETTINGS_ICON_HEIGHT / 8)) * currentFrame]));
+  OLED::drawArea(OLED_WIDTH - SETTINGS_ICON_WIDTH - 2, titleY, SETTINGS_ICON_WIDTH, SETTINGS_ICON_HEIGHT,
+                 (&SettingsMenuIcons[index][(SETTINGS_ICON_WIDTH * (SETTINGS_ICON_HEIGHT / 8)) * currentFrame]));
 }
 
 #if defined(POW_DC) || defined(POW_QC) || defined(POW_PD)
