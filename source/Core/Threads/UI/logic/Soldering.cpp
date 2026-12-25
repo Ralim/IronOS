@@ -1,3 +1,4 @@
+#include "ButtonTimeout.hpp"
 
 #include "OperatingModes.h"
 #include "SolderingCommon.h"
@@ -153,14 +154,17 @@ OperatingMode gui_solderingMode(const ButtonState buttons, guiContext *cxt) {
     return OperatingMode::HomeScreen;
   }
 #ifdef NO_SLEEP_MODE
-
   if (shouldShutdown()) {
+#else
+  // The shutdown timer can expire before sleep, or sleep may be disabled.
+  if (buttonShutdownDue()) {
+    setBuzzer(false);
+#endif
     // shutdown
     currentTempTargetDegC = 0;
     cxt->transitionMode   = detailedView ? TransitionAnimation::None : TransitionAnimation::Right;
     return OperatingMode::HomeScreen;
   }
-#endif
   if (shouldBeSleeping()) {
     return OperatingMode::Sleeping;
   }
