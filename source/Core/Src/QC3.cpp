@@ -136,20 +136,20 @@ void startQC(uint16_t divisor) {
 
   // Tries to negotiate QC for 9V
   // This is a multiple step process.
-  // 1. Set around 0.6V on D+ for 1.25 Seconds or so
+  // 1. Set around 0.6V on D+ for at least 1.25 Seconds, chargers can take up to 1.5 Seconds to respond
   // 2. After this It should un-short D+->D- and instead add a 20k pulldown on
   // D-
   QC_DPlusZero_Six();
 
-  // Delay 1.25 seconds
+  // Wait >1.5 seconds before checking D-, as while it is still shorted to D+ the 0.6V also reads as low
   uint8_t enteredQC = 0;
   for (uint16_t i = 0; i < 200 && enteredQC == 0; i++) {
     vTaskDelay(TICKS_10MS); // 10mS pause
-    if (i > 130) {
+    if (i > 160) {
       if (QC_DM_PulledDown()) {
         enteredQC = 1;
       }
-      if (i == 140) {
+      if (i == 170) {
         // For some marginal QC chargers, we try adding a pulldown
         QC_DM_PullDown();
       }

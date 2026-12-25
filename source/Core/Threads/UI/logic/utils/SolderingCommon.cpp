@@ -67,7 +67,7 @@ int8_t getPowerSourceNumber(void) {
 #ifdef POW_PD
     if (USBPowerDelivery::fusbPresent()) {
       // We are PD capable
-      if (USBPowerDelivery::negotiationComplete()) {
+      if (USBPowerDelivery::negotiationHasWorked()) {
         // We are powered via PD
         poweredbyPD = true;
 #ifdef VBUS_MOD_TEST
