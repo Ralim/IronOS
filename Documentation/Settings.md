@@ -73,6 +73,8 @@ PD negotiation timeout in 100ms steps for compatibility with some QC chargers
 
 Adjusts how the USB-PD Logic selects the voltage. No Dynamic disables EPR & PPS protocols, Safe mode does not use padding resistance (will select a slightly lower voltage).
 
+On devices with a FUSB302 controller, leaving the settings menu after changing PD Mode restarts the iron once the buttons are released. When Auto Start is enabled, unplug and reconnect the iron to apply the new mode.
+
 On device help text:
 
 No Dynamic disables EPR & PPS, Safe mode does not use padding resistance
