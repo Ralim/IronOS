@@ -31,7 +31,7 @@
       "message": "Kontrollálatlan\nhőmérséklet!"
     },
     "WarningTipShorted": {
-      "message": "!Tip Shorted!"
+      "message": "!A hegy rövidzárlatos!"
     },
     "SettingsCalibrationWarning": {
       "message": "Újraindítás előtt a hegy és az eszköz legyen szobahőmérsékletű!"
@@ -58,16 +58,16 @@
       "message": "Hegy: \n"
     },
     "ProfilePreheatString": {
-      "message": "Preheat\n"
+      "message": "Előmelegítés\n"
     },
     "ProfileCooldownString": {
-      "message": "Cooldown\n"
+      "message": "Lehülés\n"
     },
     "DeviceFailedValidationWarning": {
       "message": "Az eszköz valószínűleg nem eredeti!"
     },
     "TooHotToStartProfileWarning": {
-      "message": "Too hot to\nstart profile"
+      "message": "Túl meleg a \nprofil inditásához"
     }
   },
   "characters": {
@@ -109,13 +109,13 @@
   },
   "menuValues": {
     "USBPDModeDefault": {
-      "displayText": "Default\nMode"
+      "displayText": "Alapértelmezett\nMód"
     },
     "USBPDModeNoDynamic": {
-      "displayText": "No\nDynamic"
+      "displayText": "Nem\nDinamikus"
     },
     "USBPDModeSafe": {
-      "displayText": "Safe\nMode"
+      "displayText": "Biztonsági\nÜzemmód"
     },
     "TipTypeAuto": {
       "displayText": "Auto\nSense"
@@ -160,8 +160,8 @@
       "description": "PD egyeztetés időkerete (kompatibilitás QC töltőkkel) (x 100ms)"
     },
     "USBPDMode": {
-      "displayText": "PD\nMode",
-      "description": "No Dynamic disables EPR & PPS, Safe mode does not use padding resistance"
+      "displayText": "PD\nMód",
+      "description": "A „No Dynamic” beállítás letiltja az EPR és a PPS funkciókat, a „Safe mode” pedig nem használ kitöltő ellenállást"
     },
     "BoostTemperature": {
       "displayText": "Boost\nhőmérséklet",
@@ -184,60 +184,60 @@
       "description": "Forrasztás közben mindkét gombot hosszan lenyomva lezárja a kezelést (B=csak \"boost\" módban | T=teljes lezárás)"
     },
     "ProfilePhases": {
-      "displayText": "Profile\nPhases",
-      "description": "Number of phases in profile mode"
+      "displayText": "Profil\nFázisok",
+      "description": "A fázisok száma profil módban"
     },
     "ProfilePreheatTemp": {
-      "displayText": "Preheat\nTemp",
+      "displayText": "Előmelegítési\nhőmérséklet",
       "description": "Preheat to this temperature at the start of profile mode"
     },
     "ProfilePreheatSpeed": {
-      "displayText": "Preheat\nSpeed",
-      "description": "Preheat at this rate (degrees per second)"
+      "displayText": "Előmelegítés\nSebesség",
+      "description": "Előmelegítés ezzel a sebességgel (fok/másodperc)"
     },
     "ProfilePhase1Temp": {
-      "displayText": "Phase 1\nTemp",
-      "description": "Target temperature for the end of this phase"
+      "displayText": "Fázis 1\nHőmérséklet",
+      "description": "A fázis végére kitűzött célhőmérséklet"
     },
     "ProfilePhase1Duration": {
-      "displayText": "Phase 1\nDuration",
-      "description": "Target duration of this phase (seconds)"
+      "displayText": "Fázis 1\nIdőtartam",
+      "description": "A fázis tervezett időtartama (másodperc)"
     },
     "ProfilePhase2Temp": {
-      "displayText": "Phase 2\nTemp",
+      "displayText": "Fázis 2\nHőmérséklet",
       "description": ""
     },
     "ProfilePhase2Duration": {
-      "displayText": "Phase 2\nDuration",
+      "displayText": "Fázis 2\nIdőtartam",
       "description": ""
     },
     "ProfilePhase3Temp": {
-      "displayText": "Phase 3\nTemp",
+      "displayText": "Fázis 3\nHőmérséklet",
       "description": ""
     },
     "ProfilePhase3Duration": {
-      "displayText": "Phase 3\nDuration",
+      "displayText": "Fázis 3\nIdőtartam",
       "description": ""
     },
     "ProfilePhase4Temp": {
-      "displayText": "Phase 4\nTemp",
+      "displayText": "Fázis 4\nHőmérséklet",
       "description": ""
     },
     "ProfilePhase4Duration": {
-      "displayText": "Phase 4\nDuration",
+      "displayText": "Fázis 4\nIdőtartam",
       "description": ""
     },
     "ProfilePhase5Temp": {
-      "displayText": "Phase 5\nTemp",
+      "displayText": "Fázis 5\nHőmérséklet",
       "description": ""
     },
     "ProfilePhase5Duration": {
-      "displayText": "Phase 5\nDuration",
+      "displayText": "Fázis 5\nIdőtartam",
       "description": ""
     },
     "ProfileCooldownSpeed": {
-      "displayText": "Cooldown\nSpeed",
-      "description": "Cooldown at this rate at the end of profile mode (degrees per second)"
+      "displayText": "Lehülés\nSebessége",
+      "description": "Hűtési sebesség a profil üzemmód végén (fok/másodperc)"
     },
     "MotionSensitivity": {
       "displayText": "Mozgás\nérzékenység",
@@ -284,8 +284,8 @@
       "description": "Forrasztó hegy hőmérsékletállító gombok felcserélése"
     },
     "ReverseButtonSettings": {
-      "displayText": "Swap\nA B keys",
-      "description": "Reverse assignment of buttons for Settings menu"
+      "displayText": "A B gombok\nMegcserélése",
+      "description": "A Beállítások menü gombjainak elnevezéseinek megfordítása"
     },
     "AnimSpeed": {
       "displayText": "Animáció\nsebessége",
@@ -317,7 +317,7 @@
     },
     "BluetoothLE": {
       "displayText": "Bluetooth\n",
-      "description": "Enables BLE"
+      "description": "Engedélyezi a BLE-t"
     },
     "PowerLimit": {
       "displayText": "Teljesítmény\nmaximum",
@@ -352,16 +352,16 @@
       "description": ""
     },
     "SolderingTipType": {
-      "displayText": "Soldering\nTip Type",
-      "description": "Select the tip type fitted"
+      "displayText": "Forrasztó\nHegy típusa",
+      "description": "Válassza ki a felszerelt hegy típusát"
     },
     "BuzzerEnabled": {
-      "displayText": "Buzzer",
-      "description": "Beep when the set temperature is reached and at the end of a profile"
+      "displayText": "Hangjelző",
+      "description": "Hangjelzés a beállított hőmérséklet elérésekor és a program végén"
     },
     "LEDMode": {
-      "displayText": "LEDs",
-      "description": "Off, 1=status, 2=temperature, 3=power"
+      "displayText": "LEDek",
+      "description": "Kikapcsolva, 1=állapot, 2=hőmérséklet, 3=teljesítmény"
     }
   }
 }
