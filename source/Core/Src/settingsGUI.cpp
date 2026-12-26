@@ -1,3 +1,4 @@
+#include "ButtonTimeout.hpp"
 /*
  * settingsGUI.cpp
  *
@@ -741,7 +742,7 @@ static void displaySensitivity(void) {
     OLED::drawUnavailableIcon();
   }
 }
-static bool showSleepOptions(void) { return getSettingValue(SettingsOptions::Sensitivity) > 0; }
+static bool showSleepOptions(void) { return useButtonTimeouts() || getSettingValue(SettingsOptions::Sensitivity) > 0; }
 
 #ifndef NO_SLEEP_MODE
 
