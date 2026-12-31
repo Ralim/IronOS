@@ -280,7 +280,7 @@
       "description": "Scrollgeschwindigkeit der Erläuterungen (L=langsam | S=schnell)"
     },
     "ReverseButtonTempChange": {
-      "displayText": "+- Tasten\numkehren",
+      "displayText": "+ - Tasten\numkehren",
       "description": "Tastenbelegung zur Temperaturänderung umkehren"
     },
     "ReverseButtonSettings": {
@@ -329,7 +329,7 @@
     },
     "VoltageCalibration": {
       "displayText": "Eingangsspannung\nkalibrieren",
-      "description": "Kalibrierung der Eingangsspannung (Langer Tastendruck zum Verlassen)"
+      "description": "Kalibrierung der Eingangsspannung (langer Tastendruck zum Verlassen)"
     },
     "PowerPulsePower": {
       "displayText": "Leistungs-\nimpuls",
